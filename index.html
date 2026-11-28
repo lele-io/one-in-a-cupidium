@@ -8092,7 +8092,7 @@ MGAMES.fight={persist:false,name:"CUPIDIUM BRAWL",w:320,h:180,blurb:"Platform fi
 // ---------- hub ----------
 const ARCADE_CATS=[
   ["action","ACTION",[["blaster","Shoot waves of thieves and beat the boss."],["dash","Endless runner. Jump, slide, don't fall."],["rush","Fly and grab cupidium, dodge hazards."],["defense","Build turrets to guard the core."]]],
-  ["arcade","ARCADE",[["breaker","Brick breaker with power-ups."],["golf","3D mini golf: ramps, drops, sand and water."],["stack","Stack the tallest crystal tower."],["rhythm","Rhythm game: DDR arrows or a 3D Project Sekai highway."]]],
+  ["arcade","ARCADE",[["breaker","Brick breaker with power-ups."],["golf","3D mini golf: ramps, drops, sand and water."],["stack","Stack the tallest crystal tower."],["rhythm","Rhythm game: DDR arrows or a 3D Project Sekai highway."],["dls","Fold hearts while Ding Lao Shi isn't looking."]]],
   ["puzzle","PUZZLE",[["lab","Fuse elements up to cupidium."],["merge","Drop and merge atoms in a jar."],["isit","Real element or made up?"],["heist","Sneak the vial past the guards."]]],
   ["versus","VERSUS",[["fight","1v1, 2v2 or free-for-all brawls."]]],
   ["more","MORE",[["miner","Drill deep for rare ore."],["xc","Cross country career: train and race 5Ks."]]]];
@@ -8919,6 +8919,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.5","d":"Nov 28, 2026","s":{"Arcade":["New game: DING LAO SHI. Fold paper hearts while the teacher writes on the board, freeze when the chalk stops, and answer surprise pop quizzes on element symbols. Three strikes and it's detention"]}},
  {"v":"5.4","d":"Nov 25, 2026","s":{"Arcade":["Cupidium Golf is now 3D mini golf: 9 hand-built holes with ramps, plateaus, drops, sand and water, and a camera that follows your ball","Cupidium Rhythm: choose DDR or 3D Project Sekai style on the song select screen (T or the STYLE button). The 3D style is back, faster and with more notes","Arcade games fill the whole screen","Cupidium Smash and Cupidium Catch are gone from the arcade"],"Party":["Party chat: talk to your room on top of any game. Hide it with −, and new messages pop up while it's hidden"],"Off the Charts":["Each prompt's result shows how many shards you earned","Weekend dailies no longer use up prompts, so prompts aren't wasted on days nobody plays"],"Look":["The main screen shows your theme's scene, calmer and without your vehicle"],"Bug fixes":["The main screen had no background the first time you opened the site"]}},
  {"v":"5.3","d":"Nov 24, 2026","s":{"Menus":["Every ◀ back button now returns to the page you came from (Party opened from Chicken Horse goes back to Chicken Horse, Leaderboards opened from the Academy goes back to the Academy) instead of the main screen"]}},
  {"v":"5.2","t":"Shards","d":"Nov 24, 2026","s":{"Off the Charts":["New currency: SHARDS 💎. Earn 1 for every 10 points you climb or dive, in every mode, so rarer answers pay more","SHARD SHOP (on the Off the Charts menu): 8 vehicle trails that replace your exhaust (Love Hearts to ONE IN A CUPIDIUM)","Fuel cans: when an endless run's tank hits empty, a can refills it to 40 (one per run, hold up to 5)","Exchange shards for casino chips: 50 → 100, and bigger bundles get up to 30% extra"]}},
@@ -9295,6 +9296,65 @@ MGAMES.xc={persist:false,name:"CUPIDIUM XC",w:240,h:150,blurb:"Cross country car
     if(m.msg&&m.t-m.msg.at<1800){x.globalAlpha=Math.min(1,(1800-(m.t-m.msg.at))/300);mRR(x,m.W/2-90,m.H/2+18,180,13,3,"#0f172aee");mT(x,m.msg.t,m.W/2,m.H/2+25,m.msg.c,5);x.globalAlpha=1;}
     mFx(m,x,dt);mPops(m,x,dt);}};
 AICON.xc=x=>{mR(x,0,18,24,6,"#4ade80");mR(x,0,18,24,1,"#d6b98c");mR(x,10,4,4,4,"#fcd9b6");mR(x,10,8,4,5,"#ff5fd2");mR(x,8,13,2,5,"#fcd9b6");mR(x,14,13,2,5,"#e8c39e");mR(x,7,17,3,1,"#111");mR(x,14,17,3,1,"#111");mR(x,2,9,5,1,"#e9d5ff");mR(x,1,12,5,1,"#e9d5ff");};
+// ---------- DING LAO SHI (丁老师): fold paper hearts while the teacher writes on the board; freeze when they turn around ----------
+MGAMES.dls={persist:false,name:"DING LAO SHI",w:240,h:150,blurb:"Fold paper hearts while Ding Lao Shi writes on the board. Stop before the teacher turns around, and answer the pop quizzes.",
+  controls:"Hold SPACE (or hold the screen) to fold. Let go when the chalk stops! Pop quiz: ← / → or tap a side. Three strikes = detention.",
+  init(m){m.st="write";m.stEnd=1800;m.prog=0;m.hearts=0;m.strikes=0;m.lv=1;m.press=0;m.tx=120;m.ttx=120;m.chalk=[];m.q=null;m.msg=null;m.lookN=0;m.safe=0;this.newLine(m);mgHud(this.hud(m));},
+  hud(m){return "LV "+m.lv+" · STRIKES "+m.strikes+"/3";},
+  newLine(m){const W=["Ci = CUPIDIUM","H2O","NaCl","2+2=4","Fe + O2","E = mc2","Au Ag Pt","pH 7","CO2","He < Ne","x + 3 = 7","ni hao"];
+    if(m.chalk.length>=4)m.chalk=[];m.chalk.push({s:W[Math.floor(Math.random()*W.length)],n:0,y:16+m.chalk.length*10});m.ttx=60+Math.random()*120;},
+  set(m,st,ms){m.st=st;m.stEnd=m.t+ms;},
+  holding(m){return !!(m.keys.sp||m.press);},
+  quiz(m){const E=ELEM.filter(e=>e[0]!=="Ci"||Math.random()<.4),a=E[Math.floor(Math.random()*E.length)];let b;do b=ELEM[Math.floor(Math.random()*ELEM.length)];while(b[0]===a[0]);
+    const flip=Math.random()<.5,lim=Math.max(1800,3600-m.lv*150);m.q={name:a[1],c:a[2],opt:flip?[b[0],a[0]]:[a[0],b[0]],ok:flip?1:0,end:m.t+lim,lim};m.press=0;this.set(m,"quiz",99999);sfx.go();},
+  answer(m,side){if(!m.q)return;const ok=side===m.q.ok,q=m.q;m.q=null;
+    if(ok){const v=15*m.lv;m.score+=v;mPop(m,m.W/2,70,"CORRECT! +"+v,"#86efac");sfx.ok(2);}else{mPop(m,m.W/2,70,q.opt[q.ok]+" IS "+q.name,"#fca5a5");this.strike(m,"WRONG!");}
+    if(!m.over){this.newLine(m);this.set(m,"write",this.wr(m));}mgHud(this.hud(m));},
+  wr(m){return 900+Math.random()*Math.max(900,3600-m.lv*220);},
+  strike(m,why){m.strikes++;m.prog=0;m.msg={s:why,t:m.t};sfx.bad();mShake(m,300,3);mgHud(this.hud(m));
+    if(m.strikes>=3)mgEnd("DETENTION!",`${m.hearts} paper hearts folded · level ${m.lv}`);},
+  key(m,k,down,first){if(!down||!first)return;if(m.st==="quiz"){if(k==="l")this.answer(m,0);if(k==="r")this.answer(m,1);}},
+  ptr(m,x,y,t){if(t==="pointerdown"){if(m.st==="quiz")return this.answer(m,x>m.W/2?1:0);m.press=1;}if(t==="pointerup")m.press=0;},
+  update(m,dt){m.tx+=(m.ttx-m.tx)*Math.min(1,dt*.002);
+    if(m.st==="quiz"){if(m.t>m.q.end){m.q=null;this.strike(m,"TOO SLOW!");if(!m.over){this.newLine(m);this.set(m,"write",this.wr(m));}}return;}
+    const h=this.holding(m);
+    if(m.st==="look"){if(h&&m.t>m.safe){m.press=0;m.keys.sp=0;this.strike(m,"CAUGHT!");m.safe=m.t+99999;}
+      if(m.t>m.stEnd&&!m.over){m.lookN++;if(m.lookN%4===0)return this.quiz(m);this.newLine(m);this.set(m,"write",this.wr(m));}return;}
+    if(h){m.prog+=dt/Math.max(700,1500-m.lv*60);if(m.prog>=1){m.prog=0;m.hearts++;const v=10*m.lv;m.score+=v;mPop(m,120,112,"+"+v,"#ff8fe0");mBurst(m,120,132,12,["#ff8fe0","#fff"]);sfx.ok(1);
+      if(m.hearts%5===0){m.lv++;mPop(m,120,94,"LEVEL "+m.lv,"#fde047");}mgHud(this.hud(m));}}
+    if(m.st==="write"){const L=m.chalk[m.chalk.length-1];if(L&&L.n<L.s.length&&Math.random()<dt*.006){L.n++;if(Math.random()<.5)tone(2400+Math.random()*900,.02,"square",.008);}
+      if(m.t>m.stEnd){const fake=Math.random()<Math.min(.35,.1+m.lv*.03);this.set(m,fake?"fake":"warn",Math.max(260,700-m.lv*45)+Math.random()*250);}}
+    else if(m.st==="warn"&&m.t>m.stEnd){this.set(m,"look",900+Math.random()*900);m.safe=m.t+90;sfx.dup();}
+    else if(m.st==="fake"&&m.t>m.stEnd)this.set(m,"write",this.wr(m));},
+  teacher(x,X,Y,face,turn,t){// Ding Lao Shi: grey suit, black hair, round glasses
+    mR(x,X-5,Y+30,4,10,"#334155");mR(x,X+1,Y+30,4,10,"#334155");mR(x,X-6,Y+39,5,2,"#111");mR(x,X+1,Y+39,5,2,"#111");
+    mR(x,X-7,Y+12,14,19,"#64748b");
+    if(face){mR(x,X-2,Y+12,4,14,"#e5e7eb");mR(x,X-1,Y+14,2,9,"#ef4444");mR(x,X-11,Y+13,4,13,"#64748b");mR(x,X+7,Y+13,4,13,"#64748b");mR(x,X-11,Y+26,4,2,"#f3c9a0");mR(x,X+7,Y+26,4,2,"#f3c9a0");
+      mR(x,X-5,Y,10,12,"#f3c9a0");mR(x,X-6,Y-2,12,4,"#1f1f2e");mR(x,X-6,Y-2,2,7,"#1f1f2e");mR(x,X+4,Y-2,2,7,"#1f1f2e");
+      mR(x,X-4,Y+4,3,3,"#0b1020");mR(x,X+1,Y+4,3,3,"#0b1020");mR(x,X-3,Y+5,1,1,"#e0f2fe");mR(x,X+2,Y+5,1,1,"#e0f2fe");mR(x,X-1,Y+5,2,1,"#0b1020");mR(x,X-2,Y+9,4,1,"#9a3412");}
+    else{mR(x,X-5,Y,10,12,"#f3c9a0");mR(x,X-6,Y-2,12,12,"#1f1f2e");if(turn)mR(x,X-6,Y+3,2,6,"#f3c9a0");
+      const w=turn?0:Math.sin(t*.03)*1.5;mR(x,X+6,Y-1+w,3,14,"#64748b");mR(x,X+6,Y-3+w,3,2,"#f3c9a0");if(!turn)mR(x,X+7,Y-5+w,1,2,"#fff");mR(x,X-10,Y+13,3,13,"#64748b");}},
+  draw(m,x,t,dt){const W=m.W;mR(x,0,0,W,96,"#3b2f5c");mR(x,0,96,W,54,"#6b4a2b");for(let i=0;i<W;i+=16)mR(x,i,96,PX,54,"#5a3d22");
+    mR(x,32,4,176,54,"#8b5a2b");mR(x,34,6,172,50,"#1f4d3a");mR(x,34,56,172,2,"#c8a46e");
+    for(const L of m.chalk){x.globalAlpha=.85;mT(x,L.s.slice(0,L.n),42,L.y,"#e8f5e9",7,"left");x.globalAlpha=1;}
+    mD(x,224,24,9,"#f8fafc");mR(x,223.5,17,1,8,"#0b1020");mR(x,224,24,5,1,"#0b1020");
+    const face=m.st==="look"||m.st==="quiz";this.teacher(x,sn(m.tx),50,face,m.st==="warn",t);
+    if(m.st==="warn"||m.st==="fake"){mRR(x,m.tx+10,34,11,11,2,"#fff");mT(x,"?",m.tx+15.5,39.5,"#0b1020",8);}
+    if(m.st==="look"){mRR(x,m.tx+10,34,11,11,2,"#fde047");mT(x,"!",m.tx+15.5,39.5,"#0b1020",8);}
+    for(let r=0;r<2;r++)for(let i=0;i<5;i++){const X=24+i*48+(r?24:0),Y=102+r*10,R=rng("dls"+r+i);if(r===1&&i===4)continue;
+      mR(x,X-5,Y+1,10,5,["#60a5fa","#f472b6","#34d399","#fbbf24"][Math.floor(R()*4)]);mD(x,X,Y-1,3.5,["#1f1f2e","#7c2d12","#facc15","#1f1f2e"][Math.floor(R()*4)]);mR(x,X-12,Y+5,24,3,"#a16207");}
+    // your desk, hands and the paper heart
+    mR(x,64,124,112,26,"#ca8a04");mR(x,64,124,112,2,"#fde68a");const h=this.holding(m)&&!face,wig=h?Math.sin(t*.04)*1.5:0;
+    mR(x,h?98:80,130+wig,9,6,"#f3c9a0");mR(x,h?133:151,130-wig,9,6,"#f3c9a0");
+    if(m.prog>0||h){const p=m.prog;mR(x,109,128,22,13,"#fce7f3");x.globalAlpha=.35+.65*p;mD(x,116.5,133,3.5,"#ff5fd2");mD(x,123.5,133,3.5,"#ff5fd2");mR(x,114,135,12,2,"#ff5fd2");mR(x,116,137,8,1.5,"#ff5fd2");mR(x,118,138.5,4,1,"#ff5fd2");x.globalAlpha=1;
+      mR(x,96,145,48,2,"#78350f");mR(x,96,145,48*p,2,"#ff8fe0");}else mT(x,"HOLD SPACE TO FOLD",120,138,"#78350f",6);
+    mT(x,"♥ "+m.hearts,8,140,"#ff8fe0",8,"left");mT(x,"✗".repeat(m.strikes)+"·".repeat(3-m.strikes),W-8,140,"#fca5a5",8,"right");
+    if(m.q){mR(x,0,0,W,m.H,"#0b102099");mRR(x,30,60,180,66,3,"#f8fafc");mT(x,"DING LAO SHI: YOU! SYMBOL FOR",120,70,"#0b1020",6);mT(x,m.q.name+"?",120,82,"#7c3aed",10);
+      for(let i=0;i<2;i++){mRR(x,44+i*84,92,68,22,3,i?"#bbf7d0":"#fbcfe8");mT(x,(i?"":"◀ ")+m.q.opt[i]+(i?" ▶":""),78+i*84,103,"#0b1020",10);}
+      const k=Math.max(0,(m.q.end-m.t)/m.q.lim);mR(x,40,118,160*k,2,"#ef4444");}
+    if(m.msg&&m.t-m.msg.t<1100){x.globalAlpha=1-(m.t-m.msg.t)/1100;mT(x,m.msg.s,120,80,"#fca5a5",12);x.globalAlpha=1;}
+    mFx(m,x,dt);mPops(m,x,dt);}};
+AICON.dls=x=>{mR(x,0,0,24,14,"#1f4d3a");mR(x,0,14,24,2,"#8b5a2b");mR(x,3,4,8,1,"#e8f5e9");mR(x,3,8,5,1,"#e8f5e9");mR(x,14,3,6,6,"#f3c9a0");mR(x,13,2,8,3,"#1f1f2e");mR(x,15,5,2,2,"#0b1020");mR(x,18,5,2,2,"#0b1020");mR(x,13,9,8,13,"#64748b");mD(x,5,20,2,"#ff8fe0");mD(x,8,20,2,"#ff8fe0");};
 
 // ===== Chip shop (name flair + profile cards), Daily bounty, live endless scores =====
 const FL_ITEMS={
