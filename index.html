@@ -261,6 +261,7 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
 #fx .fxans.cup{animation:cupHue 1.6s linear infinite,cupPulse .9s ease-in-out infinite}
 #fx .sub{color:#fff;font-family:var(--head);font-size:14px;letter-spacing:.2em;margin-top:12px;text-shadow:0 2px 0 var(--shadow)}
 @keyframes fxin{from{transform:scale(.4);opacity:0}}
+#fx .burstbox.fly{animation:none}
 #fx.out .burstbox{animation:fxout .4s forwards}@keyframes fxout{to{transform:scale(1.1);opacity:0}}
 /* Result card */
 .result{position:relative}
@@ -4607,12 +4608,18 @@ function showCard(html,o={}){MENU=false;clearTimers();tok++;closeModal();$("pane
   if(o.prog!==undefined)$("prog").innerHTML=o.prog;const c=$("card");c.hidden=false;c.classList.remove("ppcard","ppdanger");c.innerHTML=html;return tok;}
 // Big glowing tier reveal while the vehicle flies; resolves when the flight ends.
 function tierFx(e,pts){
+  // where the typed answer sits, so the reveal can fly it out of the text box
+  const inp=$("ans"),cr=!$("card").hidden&&inp&&inp.value.trim()?inp.getBoundingClientRect():null,cs=cr&&cr.width?getComputedStyle(inp):null;
   $("card").hidden=true;const fx=$("fx");fx.hidden=false;fx.className="";const t=e?e.tier:-1;
-  // the answer (in its rarity colour) and the rarity sink in together
+  // the answer (in its rarity colour) flies out of the text box; the rarity sinks in under it
   const sink=t<0?0:Math.round(Math.min(2200,Math.max(900,FL.dur*.6)));
   fx.innerHTML=t<0?`<div class="burstbox">${glow(t,"TIME'S UP")}<div class="sub">NO ANSWER</div></div>`
-    :`<div class="burstbox" style="--c:${TIERS[t].c}"><div class="fxsink" style="animation-duration:${sink}ms"><span class="fxans${t>=4?" cup":""}">${esc(e.display.toUpperCase())}</span><div class="sub fxtier">${TIERS[t].name} · +${pts}</div>${scaleBar(t)}</div></div>`;
-  const dur=t<0?Math.max(1400,FL.dur+300):Math.max(1400,FL.dur+300);if(t>=0){sfx.ok(t);if(t>=2)sfx.whoosh(t);if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);}else sfx.miss();
+    :`<div class="burstbox${cs?" fly":""}" style="--c:${TIERS[t].c}">${cs?"":`<div class="fxsink" style="animation-duration:${sink}ms">`}<span class="fxans${t>=4?" cup":""}">${esc(e.display.toUpperCase())}</span>${cs?`<div class="fxsink" style="animation-duration:${sink}ms">`:""}<div class="sub fxtier">${TIERS[t].name} · +${pts}</div>${scaleBar(t)}</div></div>`;
+  if(t>=0&&cs){const a=fx.querySelector(".fxans"),f=a.getBoundingClientRect(),sc=parseFloat(cs.fontSize)/parseFloat(getComputedStyle(a).fontSize);
+    const dx=cr.left+parseFloat(cs.paddingLeft)-18*sc-f.left,dy=cr.top+cr.height/2-(f.top+f.height/2);
+    a.style.transformOrigin="0 50%";
+    a.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.9},{transform:"none",opacity:1}],{duration:750,easing:"cubic-bezier(.3,.9,.3,1.12)"});}
+  const dur=Math.max(1400,FL.dur+300);if(t>=0){sfx.ok(t);if(t>=2)sfx.whoosh(t);if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);}else sfx.miss();
   return new Promise(res=>{fxTimer=setTimeout(()=>{fx.className="out";setTimeout(()=>{fx.hidden=true;res();},380);},dur);});
 }
 
@@ -8932,6 +8939,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"6.0","d":"Nov 29, 2026","s":{"Off the Charts":["Your answer flies out of the text box up to the big reveal, with the rarity sinking in underneath"]}},
  {"v":"5.9","d":"Nov 29, 2026","s":{"Off the Charts":["Answer reveal: your answer and its rarity show up together again, sinking in as one"]}},
  {"v":"5.8","d":"Nov 29, 2026","s":{"Off the Charts":["Answer reveal works like Krillion: your answer sinks in glowing in its rarity colour, then the rarity and points pop in once it settles","The rarity name glows in its colour instead of having a black outline"]}},
  {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["The answer reveal glows again: your answer shines in its rarity colour and flashes bright when it lands"]}},
