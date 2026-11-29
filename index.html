@@ -249,8 +249,12 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
 #fx{position:fixed;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none}
 #fx .burstbox{text-align:center;padding:40px 60px;animation:fxin .5s cubic-bezier(.2,1.5,.4,1)}
 #fx .glow{font-size:clamp(28px,7vw,56px)}
-#fx .fxans{display:inline-block;max-width:90vw;font-family:var(--head);font-size:clamp(24px,6vw,50px);letter-spacing:.1em;line-height:1.15;color:var(--c);overflow-wrap:anywhere;
-  text-shadow:-2px -2px 0 #1a0a2a,2px -2px 0 #1a0a2a,-2px 2px 0 #1a0a2a,2px 2px 0 #1a0a2a,0 4px 0 #1a0a2a,0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+#fx .fxans{position:relative;display:inline-block;max-width:90vw;padding:8px 18px;font-family:var(--head);font-size:clamp(24px,6vw,50px);letter-spacing:.1em;line-height:1.15;overflow-wrap:anywhere;
+  color:color-mix(in srgb,var(--c) 55%,#fff);
+  text-shadow:0 3px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 6px var(--c),0 0 16px var(--c),0 0 32px var(--c),0 0 60px var(--c);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,rgba(10,4,30,.55)),color-mix(in srgb,var(--c) 18%,transparent) 65%,transparent);
+  animation:fxansPop .9s ease-out}
+@keyframes fxansPop{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
 #fx .fxans.cup{animation:cupHue 1.6s linear infinite,cupPulse .9s ease-in-out infinite}
 #fx .sub{color:#fff;font-family:var(--head);font-size:16px;letter-spacing:.2em;margin-top:12px;text-shadow:-1px -1px 0 #1a0a2a,1px -1px 0 #1a0a2a,-1px 1px 0 #1a0a2a,1px 1px 0 #1a0a2a,0 2px 0 #1a0a2a}
 @keyframes fxin{from{transform:scale(.4);opacity:0}}
@@ -8922,6 +8926,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["The answer reveal glows again: your answer shines in its rarity colour and flashes bright when it lands"]}},
  {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["The big reveal after you answer now shows your answer in its rarity colour, with the rarity and points underneath, and the answer is outlined so it's easy to read on any background"]}},
  {"v":"5.5","d":"Nov 28, 2026","s":{"Arcade":["New game: DING LAO SHI. Fold paper hearts while the teacher writes on the board, freeze when the chalk stops, and answer surprise pop quizzes on element symbols. Three strikes and it's detention"]}},
  {"v":"5.4","d":"Nov 25, 2026","s":{"Arcade":["Cupidium Golf is now 3D mini golf: 9 hand-built holes with ramps, plateaus, drops, sand and water, and a camera that follows your ball","Cupidium Rhythm: choose DDR or 3D Project Sekai style on the song select screen (T or the STYLE button). The 3D style is back, faster and with more notes","Arcade games fill the whole screen","Cupidium Smash and Cupidium Catch are gone from the arcade"],"Party":["Party chat: talk to your room on top of any game. Hide it with −, and new messages pop up while it's hidden"],"Off the Charts":["Each prompt's result shows how many shards you earned","Weekend dailies no longer use up prompts, so prompts aren't wasted on days nobody plays"],"Look":["The main screen shows your theme's scene, calmer and without your vehicle"],"Bug fixes":["The main screen had no background the first time you opened the site"]}},
