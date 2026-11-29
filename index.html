@@ -255,8 +255,13 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
   background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,rgba(10,4,30,.55)),color-mix(in srgb,var(--c) 18%,transparent) 65%,transparent);
   animation:fxansPop .9s ease-out}
 @keyframes fxansPop{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
+#fx .fxsink{animation:fxSink 1s cubic-bezier(.25,.7,.35,1) both}
+@keyframes fxSink{0%{transform:translateY(-90px);opacity:0}15%{opacity:1}100%{transform:translateY(0)}}
+#fx .fxlate{animation:fxLate .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes fxLate{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+#fx .sub.fxtier{font-size:18px;text-shadow:0 0 6px var(--c),0 0 16px var(--c),0 0 30px var(--c)}
 #fx .fxans.cup{animation:cupHue 1.6s linear infinite,cupPulse .9s ease-in-out infinite}
-#fx .sub{color:#fff;font-family:var(--head);font-size:16px;letter-spacing:.2em;margin-top:12px;text-shadow:-1px -1px 0 #1a0a2a,1px -1px 0 #1a0a2a,-1px 1px 0 #1a0a2a,1px 1px 0 #1a0a2a,0 2px 0 #1a0a2a}
+#fx .sub{color:#fff;font-family:var(--head);font-size:14px;letter-spacing:.2em;margin-top:12px;text-shadow:0 2px 0 var(--shadow)}
 @keyframes fxin{from{transform:scale(.4);opacity:0}}
 #fx.out .burstbox{animation:fxout .4s forwards}@keyframes fxout{to{transform:scale(1.1);opacity:0}}
 /* Result card */
@@ -4605,8 +4610,11 @@ function showCard(html,o={}){MENU=false;clearTimers();tok++;closeModal();$("pane
 // Big glowing tier reveal while the vehicle flies; resolves when the flight ends.
 function tierFx(e,pts){
   $("card").hidden=true;const fx=$("fx");fx.hidden=false;fx.className="";const t=e?e.tier:-1;
-  fx.innerHTML=`<div class="burstbox">${t<0?glow(t,"TIME'S UP"):`<span class="fxans${t>=4?" cup":""}" style="--c:${TIERS[t].c}">${esc(e.display.toUpperCase())}</span>`}<div class="sub">${t<0?"NO ANSWER":`${TIERS[t].name} · +${pts}`}</div>${t>=0?scaleBar(t):""}</div>`;
-  const dur=Math.max(1400,FL.dur+300);if(t>=0){sfx.ok(t);if(t>=2)sfx.whoosh(t);if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);}else sfx.miss();
+  // the answer sinks in its rarity colour first; the rarity and points show once it settles
+  const sink=t<0?0:Math.round(Math.min(2200,Math.max(900,FL.dur*.6)));
+  fx.innerHTML=t<0?`<div class="burstbox">${glow(t,"TIME'S UP")}<div class="sub">NO ANSWER</div></div>`
+    :`<div class="burstbox" style="--c:${TIERS[t].c}"><div class="fxsink" style="animation-duration:${sink}ms"><span class="fxans${t>=4?" cup":""}">${esc(e.display.toUpperCase())}</span></div><div class="fxlate" style="animation-delay:${sink}ms"><div class="sub fxtier">${TIERS[t].name} · +${pts}</div>${scaleBar(t)}</div></div>`;
+  const dur=t<0?Math.max(1400,FL.dur+300):Math.max(FL.dur+300,sink+1400);if(t>=0){sfx.ok(t);if(t>=2)sfx.whoosh(t);if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);}else sfx.miss();
   return new Promise(res=>{fxTimer=setTimeout(()=>{fx.className="out";setTimeout(()=>{fx.hidden=true;res();},380);},dur);});
 }
 
@@ -8926,6 +8934,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.8","d":"Nov 29, 2026","s":{"Off the Charts":["Answer reveal works like Krillion: your answer sinks in glowing in its rarity colour, then the rarity and points pop in once it settles","The rarity name glows in its colour instead of having a black outline"]}},
  {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["The answer reveal glows again: your answer shines in its rarity colour and flashes bright when it lands"]}},
  {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["The big reveal after you answer now shows your answer in its rarity colour, with the rarity and points underneath, and the answer is outlined so it's easy to read on any background"]}},
  {"v":"5.5","d":"Nov 28, 2026","s":{"Arcade":["New game: DING LAO SHI. Fold paper hearts while the teacher writes on the board, freeze when the chalk stops, and answer surprise pop quizzes on element symbols. Three strikes and it's detention"]}},
