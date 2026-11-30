@@ -261,6 +261,25 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
 #fx .fxans.cup{animation:cupHue 1.6s linear infinite,cupPulse .9s ease-in-out infinite}
 #fx .sub{color:#fff;font-family:var(--head);font-size:14px;letter-spacing:.2em;margin-top:12px;text-shadow:0 2px 0 var(--shadow)}
 @keyframes fxin{from{transform:scale(.4);opacity:0}}
+/* Mario Kart-style juice: rarity bar charges like drift sparks, answer lands with a squash + shake + shockwave */
+#fx .burstbox{position:relative}
+#fx .burstbox.land{animation:fxLand .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fxLand{0%{transform:scale(1.13,.85)}45%{transform:scale(.96,1.06)}100%{transform:none}}
+#fx .burstbox.wob{animation:fxin .5s cubic-bezier(.2,1.5,.4,1),fxWob .7s .15s ease-out}
+@keyframes fxWob{0%,100%{transform:none}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+#fx.shake{animation:fxShake .4s linear}
+@keyframes fxShake{0%,100%{transform:none}15%{transform:translate(calc(var(--sa)*-1),calc(var(--sa)*.6))}35%{transform:translate(var(--sa),calc(var(--sa)*-.5))}55%{transform:translate(calc(var(--sa)*-.6),calc(var(--sa)*.3))}75%{transform:translate(calc(var(--sa)*.3),0)}}
+#fx .fxring{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border:3px solid var(--c);border-radius:50%;box-shadow:0 0 18px var(--c),inset 0 0 18px var(--c);pointer-events:none;animation:fxRing .65s ease-out forwards}
+@keyframes fxRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.5);opacity:0}}
+#fx .scale i.chg{opacity:1;box-shadow:0 0 8px currentColor;animation:segPop .25s cubic-bezier(.2,1.8,.4,1)}
+#fx .scale i.chg.on{box-shadow:0 0 14px currentColor,0 0 26px currentColor;animation:segTop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes segPop{0%{transform:scaleY(2.6)}100%{transform:none}}
+@keyframes segTop{0%{transform:scale(1.7,3.4)}100%{transform:none}}
+#fx .fxpts{display:inline-block}#fx .fxpts.bump{animation:segPop .3s cubic-bezier(.2,1.8,.4,1)}
+.altbox.pop{animation:altPop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes altPop{0%{transform:scale(1.16);box-shadow:0 0 22px var(--pc)}100%{transform:none}}
+.clock.low{color:#fca5a5;animation:clkPulse .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes clkPulse{0%{transform:scale(1.5)}100%{transform:none}}
 #fx.out .burstbox{animation:fxout .4s forwards}@keyframes fxout{to{transform:scale(1.1);opacity:0}}
 /* Result card */
 .result{position:relative}
@@ -3416,6 +3435,11 @@ function tone(f,d=.1,type="square",v=.035,delay=0){if(!SND.on)return;try{SND.ctx
 function toot(len=1){if(typeof tone!=="function")return;const n=Math.round(5+len*5),base=70+Math.random()*40;for(let i=0;i<n;i++)tone(base+Math.sin(i*1.7)*18+(Math.random()-.5)*14-i*1.5,.05,"sawtooth",.045*Math.min(1,len),i*.042);}
 const sfx={tick:()=>tone(880,.05),go:()=>{tone(660,.08);tone(1320,.15,"square",.035,.08);},bad:()=>tone(150,.18,"sawtooth",.045),dup:()=>tone(330,.1,"triangle",.05),
   ok:t=>[523,659,784,1047,1319,1568,2093].slice(0,t+3).forEach((f,i)=>tone(f,.14,"square",.03,i*.08)),miss:()=>{tone(220,.2,"triangle",.07);tone(110,.35,"triangle",.07,.15);},
+  // charge ticks climb in pitch like drift sparks; landing = thump + chord that gets brighter with rarity; coin blips while points count
+  chg:i=>tone([523,659,784,1047,1319][i]||1319,.09,"square",.026),
+  land:t=>{tone(95,.22,"sine",.09);[[523,659,784],[587,740,880],[659,831,988],[784,988,1175],[1047,1319,1568]][t].forEach((f,i)=>tone(f,.28+t*.06,"square",.022,i*.012));if(t>=3)tone(2093,.3,"triangle",.02,.06);},
+  coin:k=>{tone(988+k*30,.04,"square",.013);tone(1319+k*30,.07,"square",.013,.045);},
+  count:s=>tone(880+(5-s)*130,.07,"square",.035),
   whoosh:t=>{if(THEME==="marius")return toot(1+t*.3);for(let i=0;i<8+t*4;i++)tone(200+i*40*(TH.up?1:-.4)+400,.06,"triangle",.012,i*.05);}};
 const updSnd=()=>$("sndBtn").innerHTML=icon(SND.on?"snd":"mute",18);
 
@@ -4608,11 +4632,30 @@ function showCard(html,o={}){MENU=false;clearTimers();tok++;closeModal();$("pane
 // Big glowing tier reveal while the vehicle flies; resolves when the flight ends.
 function tierFx(e,pts){
   $("card").hidden=true;const fx=$("fx");fx.hidden=false;fx.className="";const t=e?e.tier:-1;
-  // the answer (in its rarity colour) and the rarity sink in together
+  // the answer (in its rarity colour) and the rarity sink in together; while it falls the rarity bar charges up segment by segment
+  // (like Mario Kart drift sparks), it lands with a squash, shake and shockwave, then the points count up like coins
   const sink=t<0?0:Math.round(Math.min(2200,Math.max(900,FL.dur*.6)));
-  fx.innerHTML=t<0?`<div class="burstbox">${glow(t,"TIME'S UP")}<div class="sub">NO ANSWER</div></div>`
-    :`<div class="burstbox" style="--c:${TIERS[t].c}"><div class="fxsink" style="animation-duration:${sink}ms"><span class="fxans${t>=4?" cup":""}">${esc(e.display.toUpperCase())}</span><div class="sub fxtier">${TIERS[t].name} · +${pts}</div>${scaleBar(t)}</div></div>`;
-  const dur=t<0?Math.max(1400,FL.dur+300):Math.max(1400,FL.dur+300);if(t>=0){sfx.ok(t);if(t>=2)sfx.whoosh(t);if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);}else sfx.miss();
+  fx.innerHTML=t<0?`<div class="burstbox wob">${glow(t,"TIME'S UP")}<div class="sub">NO ANSWER</div></div>`
+    :`<div class="burstbox" style="--c:${TIERS[t].c}"><div class="fxsink" style="animation-duration:${sink}ms"><span class="fxans${t>=4?" cup":""}">${esc(e.display.toUpperCase())}</span><div class="sub fxtier">${TIERS[t].name} · +<b class="fxpts">0</b></div>${scaleBar(-1)}</div></div>`;
+  const dur=Math.max(1400,FL.dur+300),my=fx.firstChild,live=()=>fx.firstChild===my&&!fx.hidden;
+  if(t<0){sfx.miss();fx.style.setProperty("--sa","6px");fx.classList.add("shake");}
+  else{
+    if(t>=2)sfx.whoosh(t);
+    const segs=fx.querySelectorAll(".scale i"),c0=sink*.3;
+    for(let i=0;i<=t;i++)setTimeout(()=>{if(!live())return;segs[i].classList.add("chg");if(i===t)segs[i].classList.add("on");else sfx.chg(i);},t?c0+(sink-c0)*i/t:sink);
+    setTimeout(()=>{if(!live())return;const b=fx.querySelector(".burstbox");sfx.land(t);
+      b.classList.add("land");b.insertAdjacentHTML("beforeend",`<i class="fxring"></i>`);
+      fx.style.setProperty("--sa",[0,2,4,7,11][t]+"px");if(t)fx.classList.add("shake");
+      const ab=document.querySelector("#hud .altbox");if(ab){ab.style.setProperty("--pc",TIERS[t].c);ab.classList.remove("pop");void ab.offsetWidth;ab.classList.add("pop");}
+      if(t>=4){cupBlast();burst(200);setTimeout(()=>burst(160),350);setTimeout(()=>burst(160),dur*.5);setTimeout(()=>burst(120),dur*.8);}else if(t>=3)burst(30);
+      // points count up with coin blips (at most 8), then bump
+      const el=fx.querySelector(".fxpts");if(!el)return;if(!pts){el.textContent=pts;return;}
+      const cd=Math.max(250,Math.min(600,dur-sink-250)),n=Math.min(8,Math.max(2,Math.round(pts/12))),t0=performance.now();let k=0;
+      const step=()=>{if(!live())return;const f=Math.min(1,(performance.now()-t0)/cd);el.textContent=Math.round(pts*f);
+        while(k<n&&f>=(k+1)/n){sfx.coin(k);k++;}
+        if(f<1)requestAnimationFrame(step);else el.classList.add("bump");};
+      requestAnimationFrame(step);},sink);
+  }
   return new Promise(res=>{fxTimer=setTimeout(()=>{fx.className="out";setTimeout(()=>{fx.hidden=true;res();},380);},dur);});
 }
 
@@ -4633,7 +4676,7 @@ function playRound(p,o){if(DSM())o=Object.assign({},o,{secs:15});
   timerId=setInterval(()=>{count--;if(count>0){$("ignn").textContent=count;sfx.tick();return;}
     clearInterval(timerId);$("ign").hidden=true;$("inrow").hidden=false;inp.focus();sfx.go();
     timerId=setInterval(()=>{if(checking||locked||asking)return;left--;bar.style.width=(left/total*100)+"%";bar.classList.toggle("low",left<50);
-      const s=Math.ceil(left/10)+"s";if(clk.textContent!==s){clk.textContent=s;if(left<=50&&left>0)sfx.tick();}if(left<=0)finish(null);},100);
+      const s=Math.ceil(left/10)+"s";if(clk.textContent!==s){clk.textContent=s;if(left<=50&&left>0){sfx.count(Math.ceil(left/10));clk.classList.remove("low");void clk.offsetWidth;clk.classList.add("low");}}if(left<=0)finish(null);},100);
   },900);
   const finish=async entry=>{
     if(locked)return;locked=true;clearInterval(timerId);inp.disabled=true;go.disabled=true;
@@ -5515,7 +5558,7 @@ function blitzRound(){
   timerId=setInterval(()=>{count--;if(count>0){$("ignn").textContent=count;sfx.tick();return;}
     clearInterval(timerId);fnd.innerHTML="";inp.disabled=false;go.disabled=false;inp.focus();sfx.go();
     timerId=setInterval(()=>{if(done||waitEnd)return;left--;dfg.style.strokeDashoffset=C*(1-left/total);$("dial").classList.toggle("low",left<100);
-      const s=String(Math.ceil(left/10));if(dsec.textContent!==s){dsec.textContent=s;if(left<=50&&left>0)sfx.tick();}if(left<=0)end();},100);
+      const s=String(Math.ceil(left/10));if(dsec.textContent!==s){dsec.textContent=s;if(left<=50&&left>0)sfx.count(+s);}if(left<=0)end();},100);
   },900);
   const add=e=>{
     if(got.some(x=>x.display===e.display)){fb.innerHTML=`<span class="err">ALREADY GOT ${esc(e.display.toUpperCase())}</span>`;sfx.dup();return;}
@@ -5598,7 +5641,7 @@ function rapidRound(p,o){
   timerId=setInterval(()=>{count--;if(count>0){$("ignn").textContent=count;sfx.tick();return;}
     clearInterval(timerId);fnd.innerHTML="";inp.disabled=false;go.disabled=false;inp.focus();sfx.go();
     timerId=setInterval(()=>{if(done||waitEnd)return;left--;dfg.style.strokeDashoffset=C*(1-left/total);$("dial").classList.toggle("low",left<100);
-      const s=String(Math.ceil(left/10));if(dsec.textContent!==s){dsec.textContent=s;if(left<=50&&left>0)sfx.tick();}if(left<=0)end();},100);
+      const s=String(Math.ceil(left/10));if(dsec.textContent!==s){dsec.textContent=s;if(left<=50&&left>0)sfx.count(+s);}if(left<=0)end();},100);
   },900);
   const add=e=>{
     if(got.some(x=>x.display===e.display)){fb.innerHTML=`<span class="err">ALREADY GOT ${esc(e.display.toUpperCase())}</span>`;sfx.dup();return;}
@@ -8932,10 +8975,8 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
- {"v":"5.9","d":"Nov 29, 2026","s":{"Off the Charts":["Answer reveal: your answer and its rarity show up together again, sinking in as one"]}},
- {"v":"5.8","d":"Nov 29, 2026","s":{"Off the Charts":["Answer reveal works like Krillion: your answer sinks in glowing in its rarity colour, then the rarity and points pop in once it settles","The rarity name glows in its colour instead of having a black outline"]}},
- {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["The answer reveal glows again: your answer shines in its rarity colour and flashes bright when it lands"]}},
- {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["The big reveal after you answer now shows your answer in its rarity colour, with the rarity and points underneath, and the answer is outlined so it's easy to read on any background"]}},
+ {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["Answers feel more rewarding: while your answer sinks in, the rarity bar charges up one colour at a time with rising notes, like drift sparks","Your answer lands with a bounce, a shockwave ring and a screen shake that gets bigger the rarer it is, plus a chord that gets brighter with rarity","Points count up with coin sounds when your answer lands, and your altitude box pops","Time's up makes the reveal wobble","Last 5 seconds: each tick gets higher and the clock pulses red","Endless streaks glow blue at ×1.5, orange at ×2 and purple at ×3"]}},
+ {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["New answer reveal: your answer sinks in big and glowing in its rarity colour, flashing bright as it appears, with the rarity (glowing in its colour) and points sinking in with it"]}},
  {"v":"5.5","d":"Nov 28, 2026","s":{"Arcade":["New game: DING LAO SHI. Fold paper hearts while the teacher writes on the board, freeze when the chalk stops, and answer surprise pop quizzes on element symbols. Three strikes and it's detention"]}},
  {"v":"5.4","d":"Nov 25, 2026","s":{"Arcade":["Cupidium Golf is now 3D mini golf: 9 hand-built holes with ramps, plateaus, drops, sand and water, and a camera that follows your ball","Cupidium Rhythm: choose DDR or 3D Project Sekai style on the song select screen (T or the STYLE button). The 3D style is back, faster and with more notes","Arcade games fill the whole screen","Cupidium Smash and Cupidium Catch are gone from the arcade"],"Party":["Party chat: talk to your room on top of any game. Hide it with −, and new messages pop up while it's hidden"],"Off the Charts":["Each prompt's result shows how many shards you earned","Weekend dailies no longer use up prompts, so prompts aren't wasted on days nobody plays"],"Look":["The main screen shows your theme's scene, calmer and without your vehicle"],"Bug fixes":["The main screen had no background the first time you opened the site"]}},
  {"v":"5.3","d":"Nov 24, 2026","s":{"Menus":["Every ◀ back button now returns to the page you came from (Party opened from Chicken Horse goes back to Chicken Horse, Leaderboards opened from the Academy goes back to the Academy) instead of the main screen"]}},
@@ -9517,10 +9558,12 @@ const DECK_BASE=OIC_DATA.DECK_BASE;
 const STK_STEPS=[[8,3],[5,2],[3,1.5]];
 function stkMult(n){for(const [k,m] of STK_STEPS)if(n>=k)return m;return 1;}
 function stkHit(t){if(!S)return 1;const before=S.stk||0;S.stk=t>=2?before+1:0;const m=stkMult(S.stk);
-  if(S.stk>before&&STK_STEPS.some(([k])=>k===S.stk)){toast(`🔥 ${S.stk} IN A ROW · ×${m} POINTS`);sfx.whoosh(3);}
+  if(S.stk>before&&STK_STEPS.some(([k])=>k===S.stk)){toast(`<b style="color:${stkCol(S.stk)};text-shadow:0 0 10px ${stkCol(S.stk)}">🔥 ${S.stk} IN A ROW · ×${m} POINTS</b>`);sfx.whoosh(3);}
   else if(before>=3&&S.stk===0)toast("streak broken");
   achBump("stkMax",S.stk,true);return m;}
-const stkTag=()=>S&&S.stk>=3?` · 🔥${S.stk} ×${stkMult(S.stk)}`:S&&S.stk>0?` · 🔥${S.stk}`:"";
+// streak sparks change colour like Mario Kart drift sparks: blue (x1.5) -> orange (x2) -> purple (x3)
+const stkCol=n=>n>=8?"#e879f9":n>=5?"#fb923c":"#60a5fa";
+const stkTag=()=>S&&S.stk>=3?` · <b style="color:${stkCol(S.stk)};text-shadow:0 0 8px ${stkCol(S.stk)}">🔥${S.stk} ×${stkMult(S.stk)}</b>`:S&&S.stk>0?` · 🔥${S.stk}`:"";
 
 // ---------- extra dailies: ⚡ Speed Daily every day, plus a Category Daily on category days ----------
 // each category day works through its first theme's prompts with no repeats; when a theme runs out it moves on to the next theme
