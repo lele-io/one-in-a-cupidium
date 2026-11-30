@@ -9,6 +9,8 @@ Relay: separate repo `lele-io/cupidium-relay` (Cloudflare Worker `index.js` + Du
 - Other sessions push to main too: `git pull --rebase` first, push only your own changes.
 - After EVERY update add an entry at the top of `updList()` in index.html: next version (5.8 → 5.9 → 5.10…, never jump to the next whole number), date, short player-facing bullets.
   Every fix goes in one `"Bug fixes"` section (last); other sections are by area. Title (`t`) only for big updates, otherwise just the version.
+  Follow-up tweaks to the same feature on the same day: fold them into that day's entry (reword its bullets to describe the end
+  result) instead of adding a new version per tweak. Bullets say what the feature is now, not the back-and-forth.
 - Don't add always-on relay streams or short polling (Durable Object awake time is limited); close streams when hidden/idle.
 
 ## Files
