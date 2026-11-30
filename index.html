@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 body.noscene #scene,body.noscene #veh{display:none}
 body.hubscene #veh{display:none}body.hubscene #scene{filter:saturate(.8) brightness(.88)}
 .shardv{display:block;font-size:11px;color:#a5f3fc;margin-top:2px}.shardv em{font-style:normal;color:#fde047;display:inline-block}.shardv.pop em{animation:shPop .9s ease-out}@keyframes shPop{from{transform:scale(1.8)}}
-body:has(#pch) #ulogBtn{display:none!important}.pch{position:fixed;right:12px;bottom:12px;z-index:80;font-size:13px}.pch .pchbtn{display:none}.pch.off .pchwin{display:none}.pch.off .pchbtn{display:inline-flex}
+body:has(#pch) #ulogBtn{display:none!important}.pch{position:fixed;right:12px;bottom:12px;z-index:80;font-size:13px}.pchcode{margin-left:auto;margin-right:8px;font-size:11px;opacity:.85}.pchcode b{font-family:var(--head);letter-spacing:.15em;color:#ffd84a}.pch .pchbtn{display:none}.pch.off .pchwin{display:none}.pch.off .pchbtn{display:inline-flex}
 .pchwin{width:min(280px,calc(100vw - 24px));background:rgba(10,8,30,.85);border:2px solid var(--edge);display:flex;flex-direction:column}
 .pchhd{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-family:var(--head);font-size:10px;letter-spacing:.1em}.pchhd .pbtn{padding:0 8px}
 .pchlog{max-height:140px;overflow-y:auto;padding:4px 8px;line-height:1.35}.pchlog b{color:#ff8fe0;font-weight:400}.pchlog .hint{opacity:.6}
@@ -50,7 +50,8 @@ body:has(#pch) #ulogBtn{display:none!important}.pch{position:fixed;right:12px;bo
 .shsw{width:80%;height:10px;border-radius:5px}
 .updbar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px;max-width:calc(100vw - 32px)}
 .updov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(5,4,20,.75);padding:16px}.updov .card{max-width:360px}
-.aces{width:100%;box-sizing:border-box}.acerow{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:6px;background:rgba(255,255,255,.06);font-size:14px}
+.aces{width:100%;box-sizing:border-box;padding:18px 20px}.aces h3{font-size:20px!important}.aces .hint{font-size:14px}.acerow{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;background:rgba(255,255,255,.06);font-size:17px}.acerow>span{flex:1;min-width:0}.acerow .pbtn{font-size:13px;padding:10px 18px}
+.acesnone{text-align:center;padding:14px 0 4px}.acesnone p{font-family:var(--head);font-size:16px;letter-spacing:.08em;margin:0 0 12px}
 .acerow b{white-space:nowrap}.acerow span{flex:1;min-width:0;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:560px){.acerow{flex-wrap:wrap}.acerow b{flex:1}.acerow span{order:5;flex-basis:100%;text-align:left}}.acerow em{font-style:normal;font-size:11px;color:var(--hl);white-space:nowrap}
 #scene,#veh{position:fixed;inset:0;width:100vw;height:100vh;will-change:contents;image-rendering:pixelated;image-rendering:crisp-edges}#veh{pointer-events:none}
@@ -945,7 +946,8 @@ body.gated>*:not(#gateBlock){visibility:hidden!important}
 #panel:has(#trCv) .trtools{top:50px;left:10px}
 #panel:has(#trCv) .trbar{position:absolute;left:10px;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:7;max-width:calc(100% - 20px)}#panel:has(#trCv) .trbar>span{background:rgba(5,4,20,.6)}
 #panel:has(#trCv) .trpad{position:absolute;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 34px);z-index:7}
-body:has(#trCv) #socBtn,body:has(#trCv) #ulogBtn,body:has(#mg) #socBtn,body:has(#mg) #ulogBtn{display:none!important}
+body:has(#trCv) #ulogBtn,body:has(#mg) #ulogBtn{display:none!important}
+body:has(#trCv) #socBtn,body:has(#mg) #socBtn{z-index:85;padding:6px 9px;opacity:.85}body:has(#trCv) #socDrawer,body:has(#mg) #socDrawer{z-index:86}
 @media (max-width:560px){#panel:has(#trCv) .trtop{gap:6px}#panel:has(#trCv) .trtop>b{display:none}#panel:has(#trCv) .trtop>span{font-size:10px;line-height:1.2}}
 .trwrap{display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
 .trtop{display:flex;align-items:center;gap:10px}.trtop b{font-family:var(--head);letter-spacing:.12em}.trtop span{flex:1;font-family:var(--head);font-size:11px;opacity:.8}
@@ -5733,7 +5735,9 @@ function partyMenu(){
       <div id="perr" class="hint err"></div></div>
     <div class="glass card"><h3 style="font-size:13px">PASS &amp; PLAY</h3><p class="hint">Share one device and take turns. Puffer Party is in here too.</p><button class="pbtn c m-sun" data-act="local">SET UP PLAYERS</button></div>`,{cls:"partyp"});
 }
-function getName(){const el=$("pname"),v=el.value.trim().slice(0,16);
+function getName(){const el=$("pname");
+  if(!el){const v=String(store.get("oddball.name","")||(typeof lbMe==="function"&&lbMe())||"").trim().slice(0,16);if(v)return v;partyMenu();const p=$("pname");if(p)p.focus();return null;}
+  const v=el.value.trim().slice(0,16);
   if(!v){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");el.focus();return null;}store.set("oddball.name",v);return v;}
 
 // ================= Pass & play =================
@@ -9042,6 +9046,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.9","d":"Nov 30, 2026","s":{"Party":["Aces Parties is bigger and shows on the home screen the whole 2:20 to 2:40 window, even with no parties open, with a CREATE ONE button","Your room's join code shows in the party chat corner (and on its CHAT button when it's hidden)"],"Chat":["Public chat works everywhere, even mid-game in Chicken Horse and the arcade"],"Bug fixes":["The JOIN button on Aces Parties works again"]}},
  {"v":"5.8","t":"Public chat","d":"Nov 29, 2026","s":{"Chat":["New PUBLIC CHAT (bottom left) replaces Friends: talk with everyone who's playing right now","ONLINE shows who's on and what they're playing. Tap DM to message one person, or tap a name in the chat","DMs to someone who's offline wait for them for up to a day","Mute anyone you don't want to hear from, and challenge someone to a duel from your DMs","Bad words are hidden, and you can send up to 6 messages every 15 seconds"],"Settings":["MOVE TO ANOTHER DEVICE: get a code, type it on your other device, and your whole save comes with you (username, coins, chips, shards, scores, unlocks and DMs). AI keys aren't copied"],"Prompts":["Name a chess term is chess terms only: openings, defenses and gambits don't count there (the prompt says so) and go in Name a chess opening, defense, or gambit","Name a chess term: \"greek gift sacrifice\" counts as the Greek Gift","Name a chess opening, defense, or gambit: the Witty Alien Gambit is in, and the ICBM is now the Intercontinental Ballistic Missile Gambit (icbm, icbmg and icbm gambit get you there)"],"Bug fixes":["Moving to a new device with your friend code didn't bring your coins, name or progress. The new move code in Settings brings everything"]}},
  {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["Answers feel more rewarding: right before your answer lands, the rarity bar charges up one colour at a time in a fast roll that speeds up, with rising notes, like drift sparks. Rarer answers charge further and harder","Your answer lands with a bounce, a shockwave ring and a screen shake that gets bigger the rarer it is, plus a chord that gets brighter with rarity","Points count up with coin sounds when your answer lands, and your altitude box pops","Time's up makes the reveal wobble","Last 5 seconds: each tick gets higher and the clock pulses red","Endless streaks glow blue at ×1.5, orange at ×2 and purple at ×3"]}},
  {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["New answer reveal: your answer sinks in big and glowing in its rarity colour, flashing bright as it appears, with the rarity (glowing in its colour) and points sinking in with it"]}},
@@ -11680,11 +11685,11 @@ function acesPost(m,keep){try{fetch(SOC_RELAY+ACES_TOPIC,{method:"POST",body:JSO
 setInterval(()=>{if(typeof N==="undefined"||!N||!N.host||!N.code||!acesNow())return;const m=acesMsg(),k=JSON.stringify(m);
   if(k!==ACES.last||Date.now()-ACES.at>60e3){ACES.last=k;ACES.at=Date.now();acesPost(m);}},10e3);
 {const _ln=leaveNet;leaveNet=function(){try{if(N&&N.host&&N.code&&ACES.at&&acesNow())acesPost({c:N.code,x:1},true);}catch(e){}ACES.last="";ACES.at=0;return _ln.apply(this,arguments);};}
-function acesHTML(){return `<div class="glass card aces" id="acesBox"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="font-size:14px;margin:0">🎉 ACES PARTIES</h3><span class="hint">open till 2:40</span></div><div id="acesList"></div></div>`;}
+function acesHTML(){return `<div class="glass card aces" id="acesBox"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🎉 ACES PARTIES</h3><span class="hint">open till 2:40</span></div><div id="acesList"></div></div>`;}
 function acesDraw(){const el=$("acesList");if(!el)return;const now=Date.now()/1000,mine=typeof N!=="undefined"&&N?N.code:"";
   const rows=Object.values(ACES.list).filter(r=>!r.x&&now-r.time<150&&r.c!==mine).sort((a,b)=>b.p.length-a.p.length);
-  el.innerHTML=rows.length?rows.map(r=>`<div class="acerow"><b>${esc(ACES_MODE[r.g]||"Party")}</b><span>${r.p.map(esc).join(", ")}</span><em>${r.s?"IN GAME":"IN LOBBY"}</em><button class="pbtn sm c m-nova" data-act="acesJoin" data-c="${esc(r.c)}">JOIN</button></div>`).join("")
-    :`<p class="hint" style="margin:6px 0 0">No parties right now. Start one from PARTY and it shows up here.</p>`;}
+  el.innerHTML=rows.length?rows.map(r=>`<div class="acerow"><b>${esc(ACES_MODE[r.g]||"Party")}</b><span>${r.p.map(esc).join(", ")}</span><em>${r.s?"IN GAME":"IN LOBBY"}</em><button class="pbtn c m-nova" data-act="acesJoin" data-c="${esc(r.c)}">JOIN</button></div>`).join("")
+    :`<div class="acesnone"><p>NO PARTIES</p><button class="pbtn c m-sun" data-act="acesHost">CREATE ONE</button></div>`;}
 async function acesFetch(){if(!$("acesBox")||document.hidden||!acesNow())return;
   try{const r=await fetch(`${SOC_RELAY}${ACES_TOPIC}/json?poll=1&since=3m`);if(!r.ok)return;const txt=await r.text();
     txt.split("\n").filter(Boolean).forEach(l=>{try{const j=JSON.parse(l);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message);if(!m||typeof m.c!=="string"||!/^[A-Z]{4}$/.test(m.c))return;
@@ -11695,7 +11700,9 @@ function acesShow(){const pn=$("panel"),inner=pn&&pn.querySelector(".inner .land
   if(!inner||!on){if(box)box.remove();return;}if(!box){inner.insertAdjacentHTML("afterbegin",acesHTML());acesDraw();ACES.t=Date.now();acesFetch();}}
 setInterval(()=>{acesShow();if($("acesBox")&&Date.now()-ACES.t>45e3){ACES.t=Date.now();acesFetch();}},5e3);
 {const _l=landing;landing=function(){const r=_l.apply(this,arguments);try{acesShow();}catch(e){}return r;};}
-ACT.acesJoin=b=>joinRoom(b.dataset.c);
+ACT.acesJoin=b=>{const c=b.dataset.c;if(store.get("oddball.name","")||(typeof lbMe==="function"&&lbMe()))return joinRoom(c);
+  partyMenu();const p=$("pcode");if(p)p.value=c;const n=$("pname");if(n)n.focus();};
+ACT.acesHost=()=>hostRoom();
 // ===== main page background: your theme's own pixel scene, parked at its prettiest spot (no vehicle) =====
 const HUB_ALT={space:4000,sky:1500,ocean:4000,marius:1500};
 {const _l=landing;landing=function(){const r=_l.apply(this,arguments);try{SCENE_MENU="hub";jumpTo(HUB_ALT[THEME]||1500);}catch(e){}return r;};}
@@ -11773,12 +11780,13 @@ function pchMsg(n,x){x=String(x||"").slice(0,120);n=String(n||"?").slice(0,16);i
 function pchSend(){const el=$("pchIn");if(!el||!N)return;const x=el.value.trim().slice(0,120);if(!x)return;if(Date.now()-PCH.last<700)return;PCH.last=Date.now();el.value="";
   if(N.host){broadcast({t:"chat",n:N.me,x});pchMsg(N.me,x);}else{try{N.conn.send({t:"chat",x});}catch(e){}}}
 function pchDraw(){const box=$("pch");if(!box)return;box.classList.toggle("off",PCH.hidden);
-  const b=$("pchBtn");if(b)b.innerHTML=`💬 CHAT${PCH.unread?` <em>${PCH.unread}</em>`:""}`;
+  const code=typeof N!=="undefined"&&N&&N.code||"",c=$("pchCode");if(c)c.textContent=code;
+  const b=$("pchBtn");if(b)b.innerHTML=`💬 CHAT${code?` · ${esc(code)}`:""}${PCH.unread?` <em>${PCH.unread}</em>`:""}`;
   const L=$("pchLog");if(L){L.innerHTML=PCH.log.slice(-30).map(m=>`<div><b>${esc(m.n)}</b> ${esc(m.x)}</div>`).join("")||`<div class="hint">Say hi to your party</div>`;L.scrollTop=L.scrollHeight;}}
 function pchSync(){const on=typeof N!=="undefined"&&N&&N.code;let box=$("pch");
   if(!on){if(box)box.remove();PCH.code=null;return;}
-  if(PCH.code!==N.code){PCH.code=N.code;PCH.log=[];PCH.unread=0;}
-  if(!box){document.body.insertAdjacentHTML("beforeend",`<div id="pch" class="pch"><div class="pchwin"><div class="pchhd"><b>PARTY CHAT</b><button class="pbtn sm" data-act="pchHide" title="Hide chat">−</button></div>
+  if(PCH.code!==N.code){PCH.code=N.code;PCH.log=[];PCH.unread=0;pchDraw();}
+  if(!box){document.body.insertAdjacentHTML("beforeend",`<div id="pch" class="pch"><div class="pchwin"><div class="pchhd"><b>PARTY CHAT</b><span class="pchcode" title="Join code: friends type it in PARTY, JOIN">CODE <b id="pchCode"></b></span><button class="pbtn sm" data-act="pchHide" title="Hide chat">−</button></div>
       <div id="pchLog" class="pchlog"></div><div class="pchin"><input id="pchIn" maxlength="120" placeholder="Message" autocomplete="off"><button class="pbtn sm c m-nova" data-act="pchSend">SEND</button></div></div>
       <button id="pchBtn" class="pbtn sm pchbtn" data-act="pchShow"></button></div>`);
     box=$("pch");const inp=$("pchIn");["keydown","keyup","keypress"].forEach(ev=>inp.addEventListener(ev,e=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Enter"){e.preventDefault();pchSend();}if(ev==="keydown"&&e.key==="Escape")inp.blur();}));
