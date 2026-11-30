@@ -41,6 +41,8 @@ Games are full screen via `mgFit` (fixed logical w/h, scaled to fit). Rhythm = `
   (`SCENE_MENU="hub"`: calm, slow, no vehicle, `HUB_ALT`). `showPanel` resets `SCENE_MENU`.
 - Wrappers: many functions (`landing`, `home`, `hostConn`, `clientData`…) are re-wrapped later in the file; code at boot runs before
   the wrappers, and new wrappers go at the end of script 2. Back buttons (◀) use the page history `NAV`.
+- Public chat `CH` (`// ===== PUBLIC CHAT`): one hibernating WebSocket `/chat` on the relay, connected only while the tab is
+  visible and the player active. Friends are gone; leftover `soc*` names are stubs or shared relay helpers (`socPost`). Move a save = `/xfer`.
 - Party: host relays everything (`broadcast`); late joiners get `lateJoin`; chat = `PCH`; Aces Parties list only 2:20-2:40pm ET weekdays.
 - Off the Charts currency = Shards (`shards()`, earned in `shardEarn` via `setScore`); chips = `casChips()/casSet()`, `chipReward()`.
 - Dailies deal from fixed decks (`deckK`): from Nov 26 2026 the deck moves on weekdays only, weekends draw separately.
