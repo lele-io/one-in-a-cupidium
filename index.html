@@ -207,9 +207,14 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
 .soch{font-family:var(--head);font-size:10px;letter-spacing:.14em;color:var(--muted);margin:14px 0 6px;font-weight:400}
 .sfr{display:flex;align-items:center;gap:8px;width:100%;padding:8px;margin:3px 0;background:rgba(255,255,255,.04);border:0;color:var(--ink);font-family:var(--body);text-align:left}
 .sbtn{cursor:pointer}.sbtn:hover{background:rgba(255,255,255,.09)}
-.socmsgs{height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.socmsgs{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
 .smsg{align-self:flex-start;max-width:80%;background:rgba(255,255,255,.08);padding:6px 9px}.smsg.me{align-self:flex-end;background:color-mix(in srgb,var(--p2) 40%,transparent)}
-.smsg small{display:block;font-size:10px;color:var(--muted);margin-top:2px}.socsend{margin-top:8px}.socsend input{flex:1}
+.smsg small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.chtabs{display:flex;gap:4px;margin-bottom:8px}.chtabs button{flex:1;font-family:var(--head);font-size:9px;letter-spacing:.1em;padding:7px 4px;background:rgba(255,255,255,.05);border:0;color:var(--muted);cursor:pointer}
+.chtabs button.on{background:color-mix(in srgb,var(--p2) 45%,transparent);color:var(--ink)}.chtabs em{font-style:normal;background:#ff5fd2;color:#fff;border-radius:9px;padding:0 5px;font-size:8px}
+.chlog{gap:4px}.chline{line-height:1.4;overflow-wrap:anywhere}.chline small{font-size:9px;color:var(--muted)}
+.chname{background:none;border:0;padding:0;cursor:pointer;color:#ff8fe0;font:inherit}.chname b{font-weight:700}.chname .flt{font-size:9px;margin-left:3px}
+.xcode{font-family:var(--head);font-size:15px;letter-spacing:.12em;color:var(--hl)}.socsend{margin-top:8px}.socsend input{flex:1}
 #mg{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:10px;background:rgba(5,4,20,.6);overflow-y:auto}
 #mg>*{flex-shrink:0}
 .mgbar{display:flex;align-items:center;gap:12px;justify-content:space-between;width:min(900px,100%);padding:8px 12px;font-family:var(--head);font-size:11px;letter-spacing:.08em}
@@ -2723,6 +2728,8 @@ if(typeof BLURBS!=="undefined")Object.assign(BLURBS,{
    if(ch)save(p,t);}
  put("Name a famous scientist's discovery",4,"buckminsterfullerene/buckyballs/buckyball/fullerenes/fullerene");
  {const p=P("Name a TV show");if(p){const t=T(p);t[3]=t[3].concat(t[4]);t[4]=[];save(p,t);put("Name a TV show",4,"look around you");}}
+ // Nov 29: chess terms include openings/gambits/defenses (the prompt says so). Two meme gambits, with their short names
+ put("Name a chess term",3,"witty alien gambit|intercontinental ballistic missile gambit/icbm gambit/icbmg/icbm/intercontinental ballistic missile");
  // every prompt with 5+ answers has at least one answer in every rarity. An empty tier is filled by sliding the tier boundaries:
  // the nearest tier with 2+ answers gives up its edge answer and each tier in between passes one along, so the order (common → rare)
  // is kept. When both sides could give, the rarer side gives (making a rare answer a bit more common is safer than the reverse).
@@ -4355,7 +4362,7 @@ function prewarm(){
 }
 
 // short explanations under prompts that use terms many players don't know
-const QNOTE={"Name a country in the G20":"The G20 is a group of 19 countries with big economies, plus the EU and the African Union",
+const QNOTE={"Name a chess term":"Openings, gambits and defenses count too","Name a country in the G20":"The G20 is a group of 19 countries with big economies, plus the EU and the African Union",
  "Name a household appliance":"A machine used around the home, like a fridge, toaster or washing machine",
  "Name a member country of NATO":"NATO is the North Atlantic military alliance (US, Canada and most of Europe)",
  "Name a country in the Commonwealth of Nations":"Countries linked to the UK, mostly former parts of the British Empire",
@@ -5369,7 +5376,8 @@ function settings(msg){
       <p id="aimsg" class="hint">${msg||""}</p></div>
     <div class="glass card"><h3 style="font-size:13px">GRAPHICS</h3><p class="hint">Auto switches to performance mode if the game starts to lag.</p>
       <div class="seg">${[["auto","AUTO"],["high","HIGH"],["low","PERFORMANCE"]].map(([v,l])=>`<button class="pbtn ${PERF===v?"on":""}" data-act="perf" data-v="${v}">${l}</button>`).join("")}</div></div>
-    <div class="glass card"><h3 style="font-size:13px">SOUND</h3><button class="pbtn ${SND.on?"on":""}" data-act="soundSet">${SND.on?"ON":"OFF"}</button></div>`);
+    <div class="glass card"><h3 style="font-size:13px">SOUND</h3><button class="pbtn ${SND.on?"on":""}" data-act="soundSet">${SND.on?"ON":"OFF"}</button></div>
+    ${typeof xferCard==="function"?xferCard():""}`);
 }
 // One box per key; when a key runs out, checking moves on to the next box.
 const keyKind=k=>!k?"":k.startsWith("gsk_")?"Groq":k.startsWith("AIza")||k.startsWith("AQ.")?"Google Gemini":k.startsWith("csk-")?"Cerebras":k.startsWith("sk-or-")?"OpenRouter":k.startsWith("sk-ant")?"Anthropic":"unknown key type";
@@ -8243,44 +8251,23 @@ const ACT={
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!b.disabled&&ACT[b.dataset.act])ACT[b.dataset.act](b);});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pcode")joinRoom();if(e.key==="Escape"&&!$("modal").hidden)closeModal();});
 
-// ================= FRIENDS (GitHub version) =================
-// No accounts: this browser gets a random friend code the first time, saved on this device.
-// Presence pings and messages travel through ntfy.sh (a free public relay). Messages wait there
-// about 12 hours, so a friend who's offline still gets them if they open the game within that time.
-const SOC_RELAY=relayFix(store.get("otc.relayUrl","")||BUILTIN_RELAY)||"https://ntfy.sh/",SOC_ON_MS=10*60e3,SOC_PING=480e3;
-let SOC=Object.assign({me:null,friends:{},reqs:{},msgs:{},lastIn:"12h",seen:{}},store.get("otc.social",{}));
-let SOCX={esIn:null,esP:null,pTopics:"",open:false,view:"list",chat:null,ping:null};
+// ================= PUBLIC CHAT (replaced the friend system, Nov 29) =================
+// One public room on the Cupidium relay: see everyone online, talk to everyone, or DM one person.
+// Cost rules (Durable Object time is limited): it's a hibernating WebSocket, so an idle connection costs nothing and
+// keepalive pings are answered by the relay without waking it. We only stay connected while the tab is visible and the
+// player has done something in the last 15 minutes; hidden for 2 minutes = disconnect. Status updates at most once a minute.
+// The shared relay helpers (socPost, SOC_RELAY, socOn, notify) stay here because leaderboards, polls and the word bank use them.
+const SOC_RELAY=relayFix(store.get("otc.relayUrl","")||BUILTIN_RELAY)||"https://ntfy.sh/";
+let SOC=Object.assign({me:null},store.get("otc.social",{}));SOC.friends={};
+let SOCX={open:false,chat:null};
 const socOn=()=>!window.claude&&!/claude/i.test(location.hostname)&&typeof EventSource!=="undefined";
-const socSave=()=>{for(const k in SOC.msgs)SOC.msgs[k]=SOC.msgs[k].slice(-80);const sk=Object.keys(SOC.seen);if(sk.length>400)sk.slice(0,sk.length-300).forEach(k=>delete SOC.seen[k]);store.set("otc.social",SOC);};
+const socSave=()=>store.set("otc.social",{me:SOC.me});  // only the name/id is kept now (lbMe and polls read SOC.me)
 const socId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
-const socCode=id=>id.toUpperCase().replace(/(.{5})(.{5})/,"$1-$2");
 const socNorm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 // The free relay allows roughly 60 quick requests per network, then about one every 10 seconds, shared by every device on that Wi-Fi.
-// So background traffic is kept small, and paused completely while a party room is open so the game itself never gets throttled.
 function socPost(topic,obj,keep){if(typeof N!=="undefined"&&N&&!/^otci-/.test(topic))return Promise.resolve();
   if(/\?delay=/.test(topic)&&Date.now()-(window.__relay429||0)<10*60e3)return Promise.resolve();
   try{return fetch(SOC_RELAY+topic,{method:"POST",body:JSON.stringify(obj),keepalive:!!keep}).then(r=>{if(r&&r.status===429)window.__relay429=Date.now();return r;});}catch(e){return Promise.resolve();}}
-const socOnline=f=>f&&f.last&&f.st!=="off"&&Date.now()-f.last<SOC_ON_MS;
-function socAgo(t){if(!t)return"never seen";const s=(Date.now()-t)/1000;return s<90?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" d ago";}
-function socUnread(){return Object.values(SOC.friends).reduce((a,f)=>a+(f.unread||0),0)+Object.keys(SOC.reqs).length;}
-function socBadge(){const b=$("socBtn");if(!b)return;const n=socUnread(),on=Object.values(SOC.friends).filter(socOnline).length;
-  b.innerHTML=`👥 FRIENDS${on?` <i class="sdot"></i>${on}`:""}${n?`<em>${n}</em>`:""}`;}
-function socStart(){
-  if(!socOn()||!SOC.me)return;
-  if(!SOCX.esIn){const es=sseOpen(`${SOC_RELAY}otci-${SOC.me.id}/sse?since=${encodeURIComponent(SOC.lastIn||"12h")}`);SOCX.esIn=es;
-    es.onmessage=ev=>{try{socIn(JSON.parse(ev.data));}catch(e){}};}
-  clearInterval(SOCX.poll);SOCX.poll=setInterval(()=>{if(document.hidden)return;const chat=SOCX.open&&SOCX.view==="chat";SOCX.pn=(SOCX.pn||0)+1;
-    if(SOCX.esIn&&SOCX.esIn.readyState===2){SOCX.esIn=null;socStart();return;}if(typeof N!=="undefined"&&N)return;const live=SOCX.esIn&&SOCX.esIn.readyState===1;if(chat?SOCX.pn%(live?4:2)===0:SOCX.pn%(live?45:8)===0)socPollIn();},4000);
-  socPresence();socPing();clearInterval(SOCX.ping);SOCX.ping=setInterval(()=>{if(!document.hidden&&Object.keys(SOC.friends).length)socPing();socBadge();if(SOCX.open)socRender();},SOC_PING);
-}
-// one place that handles every inbox message (from the live stream or from polling), skipping repeats
-function socIn(j){if(!j||(j.event&&j.event!=="message"))return;if(j.id)SOC.lastIn=j.id;if(SOC.seen[j.id])return;SOC.seen[j.id]=1;
-  const ks=Object.keys(SOC.seen);if(ks.length>600)for(const k of ks.slice(0,200))delete SOC.seen[k];socInbox(JSON.parse(j.message),j.time*1000);}
-// polling backup: some school/office networks hold the live stream back, so we also ask for anything new every few seconds
-async function socPollIn(){if(!SOC.me||SOCX.polling)return;SOCX.polling=1;
-  try{const r=await fetch(`${SOC_RELAY}otci-${SOC.me.id}/json?poll=1&since=${encodeURIComponent(SOC.lastIn||"12h")}`);if(r.ok){const txt=await r.text();txt.split("\n").filter(Boolean).forEach(l=>{try{socIn(JSON.parse(l));}catch(e){}});}}catch(e){}
-  SOCX.polling=0;}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&socOn()&&SOC.me)socPollIn();});
 // ---- notifications: a little card that pops in, plus a system notification if the tab is in the background
 function notify(o){let box=$("notifs");if(!box){box=document.createElement("div");box.id="notifs";document.body.appendChild(box);}
   const el=document.createElement("button");el.className="glass notif";el.innerHTML=`<span class="ni">${o.icon||"🔔"}</span><span class="nt"><b>${esc(o.title)}</b><span>${esc(o.body||"")}</span></span><span class="nx">✕</span>`;
@@ -8289,84 +8276,149 @@ function notify(o){let box=$("notifs");if(!box){box=document.createElement("div"
   tone(880,.07,"sine",.05);setTimeout(()=>tone(1320,.09,"sine",.05),90);
   if(document.hidden&&typeof Notification!=="undefined"&&Notification.permission==="granted")try{const n=new Notification(o.title,{body:o.body||"",tag:o.tag||undefined});n.onclick=()=>{focus();o.go&&o.go();n.close();};}catch(e){}
   socTitle();}
-function socTitle(){const n=SOC.me?socUnread():0;document.title=(n?`(${n}) `:"")+"One in a Cupidium";}
-function socAskNotif(){if(typeof Notification!=="undefined"&&Notification.permission==="default")try{Notification.requestPermission().then(()=>socRender());}catch(e){}}
-function socPresence(){
-  const ids=Object.keys(SOC.friends).sort(),key=ids.join(",");if(key===SOCX.pTopics&&SOCX.esP)return;SOCX.pTopics=key;
-  if(SOCX.esP){SOCX.esP.close();SOCX.esP=null;}if(!ids.length)return;
-  const es=sseOpen(`${SOC_RELAY}${ids.map(i=>"otcp-"+i).join(",")}/sse?since=6m`);SOCX.esP=es;
-  es.onmessage=ev=>{try{const j=JSON.parse(ev.data);if(j.event&&j.event!=="message")return;const m=JSON.parse(j.message),f=SOC.friends[m.f];if(!f)return;
-    const t=j.time*1000;if(t>=(f.last||0)){f.last=t;f.st=m.st;if(m.n)f.name=String(m.n).slice(0,16);f.doing=m.d?String(m.d).slice(0,40):"";}socSave();socBadge();if(SOCX.open&&SOCX.view==="list")socRender();}catch(e){}};
-}
 function socDoing(){if(MG)return"playing "+MG.G.name.toLowerCase();if(CUP)return"playing cupidium rush";if(N)return"in a party room";if(S)return"playing "+(S.mode||"");return"in the menu";}
-function socPing(st="on"){if(SOC.me)socPost("otcp-"+SOC.me.id,{f:SOC.me.id,n:SOC.me.name,st,d:st==="on"?socDoing():""},st==="off");}
-addEventListener("pagehide",()=>{if(socOn()&&SOC.me)socPing("off");});
-document.addEventListener("visibilitychange",()=>{if(socOn()&&SOC.me&&!document.hidden)socPing();});
-function socInbox(m,t){
-  if(!m||!m.f||m.f===SOC.me.id)return;const nm=String(m.n||"someone").slice(0,16);
-  if(m.k==="req"){if(SOC.friends[m.f]){SOC.friends[m.f].name=nm;socPost("otci-"+m.f,{k:"acc",f:SOC.me.id,n:SOC.me.name});}
-    else{const isNew=!SOC.reqs[m.f];SOC.reqs[m.f]={name:nm,t};if(isNew)notify({icon:"👋",title:"Friend request",body:`${nm} wants to be friends`,tag:"req"+m.f,go:()=>{SOCX.view="list";socToggle(true);}});}}
-  else if(m.k==="acc"){const was=SOC.friends[m.f]&&SOC.friends[m.f].name!=="(waiting…)";if(SOC.friends[m.f])SOC.friends[m.f].name=nm;else SOC.friends[m.f]={name:nm,added:t};delete SOC.reqs[m.f];
-    if(!was)notify({icon:"🤝",title:"New friend!",body:`${nm} accepted your friend request`,go:()=>{SOCX.view="list";socToggle(true);}});socPresence();}
-  else if(m.k==="ack"){const th=SOC.msgs[m.f]||[];th.forEach(x=>{if(x.me&&x.mid&&(m.mids||[]).includes(x.mid))x.st=2;});}
-  else if(m.k==="msg"){if(!SOC.friends[m.f]){SOC.reqs[m.f]=SOC.reqs[m.f]||{name:nm,t};}
-    const th=SOC.msgs[m.f]=SOC.msgs[m.f]||[];if(m.mid&&th.some(x=>x.mid===m.mid))return;th.push({me:0,txt:String(m.txt||"").slice(0,300),t,mid:m.mid});
-    if(m.mid&&SOC.friends[m.f])socPost("otci-"+m.f,{k:"ack",f:SOC.me.id,n:SOC.me.name,mids:[m.mid]});
-    const f=SOC.friends[m.f];if(f&&!(SOCX.open&&SOCX.view==="chat"&&SOCX.chat===m.f))f.unread=(f.unread||0)+1;
-    if(!(SOCX.open&&SOCX.view==="chat"&&SOCX.chat===m.f))notify({icon:"💬",title:nm,body:String(m.txt).slice(0,80),tag:"msg"+m.f,go:()=>{SOCX.view="chat";SOCX.chat=m.f;socToggle(true);}});}
-  socSave();socBadge();socTitle();if(SOCX.open)socRender();
-}
-function socToggle(force){SOCX.open=force!==undefined?force:!SOCX.open;const d=$("socDrawer");d.hidden=!SOCX.open;if(SOCX.open){if(!SOC.me)SOCX.view="setup";socRender();}}
-function socRender(){
-  const d=$("socDrawer");if(!d||d.hidden)return;const head=t=>`<div class="sochead"><b>${t}</b><button class="pbtn sm" data-act="socClose">✕</button></div>`;
-  if(!socOn()){d.innerHTML=head("FRIENDS")+`<p class="hint">Friends and messages work on the GitHub version of the game (Claude's version can't reach the message relay).</p>`;return;}
-  if(!SOC.me||SOCX.view==="setup"){d.innerHTML=head("FRIENDS")+`<p class="hint">Pick a name your friends will see. No account or password: this browser remembers you.</p>
-      <input id="socName" maxlength="16" placeholder="your name" value="${esc(SOC.me?SOC.me.name:store.get("oddball.name",""))}">
-      <div class="row" style="margin-top:8px"><button class="pbtn c m-nova" data-act="socSetName">SAVE</button>${SOC.me?`<button class="pbtn" data-act="socBack">CANCEL</button>`:""}</div>
-      <details style="margin-top:14px"><summary class="hint">Moving from another device?</summary><p class="hint">Paste the friend code from your old device to keep your friends and messages coming here.</p>
-      <input id="socRestore" placeholder="ABCDE-FGHJK"><button class="pbtn sm" style="margin-top:6px" data-act="socRestore">USE THIS CODE</button></details>`;return;}
-  if(SOCX.view==="chat"&&SOC.friends[SOCX.chat]){const id=SOCX.chat,f=SOC.friends[id],th=SOC.msgs[id]||[];f.unread=0;socSave();socBadge();
-    d.innerHTML=`<div class="sochead"><button class="pbtn sm" data-act="socBack">◀</button><b>${esc(f.name)} <span class="hint">${socOnline(f)?`<i class="sdot"></i>online${f.doing?" · "+esc(f.doing):""}`:socAgo(f.last)}</span></b><button class="pbtn sm" data-act="socClose">✕</button></div>
-      <div class="socmsgs" id="socMsgs">${th.length?th.map(m=>`<div class="smsg ${m.me?"me":""}"><span>${esc(m.txt)}</span><small>${new Date(m.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}${m.me&&m.mid?(m.st===2?" · ✓✓ delivered":m.st===1?" · ✓ sent":m.st===-1?" · ⚠ not sent":" · sending…"):""}</small></div>`).join(""):`<p class="hint center">Say hi 👋</p>`}</div>
-      <div class="row socsend"><input id="socTxt" maxlength="300" placeholder="message…" autocomplete="off"><button class="pbtn c m-nova" data-act="socSend">SEND</button></div>
-      <button class="pbtn sm" style="margin-top:8px;opacity:.7" data-act="socRemove" data-id="${id}">REMOVE FRIEND</button>`;
-    const box=$("socMsgs");box.scrollTop=box.scrollHeight;const inp=$("socTxt");inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")socSend();};return;}
-  const fr=Object.entries(SOC.friends).sort((a,b)=>(socOnline(b[1])-socOnline(a[1]))||((b[1].last||0)-(a[1].last||0)));
-  d.innerHTML=head("FRIENDS")+`
-    <div class="soccode"><span class="hint">YOUR FRIEND CODE</span><b>${socCode(SOC.me.id)}</b><button class="pbtn sm" data-act="copy" data-share="${socCode(SOC.me.id)}">COPY</button></div>
-    <p class="hint" style="margin:4px 0 10px">You're <b>${esc(SOC.me.name)}</b> · <a href="#" data-act="socRename">change name</a></p>
-    <div class="row"><input id="socAdd" placeholder="friend's code" style="flex:1" autocomplete="off"><button class="pbtn c m-ice" data-act="socAddBtn">ADD</button></div><p class="hint err" id="socErr"></p>
-    ${Object.keys(SOC.reqs).length?`<h4 class="soch">REQUESTS</h4>${Object.entries(SOC.reqs).map(([id,r])=>`<div class="sfr"><b>${esc(r.name)}</b><button class="pbtn sm c m-nova" data-act="socAccept" data-id="${id}">ACCEPT</button><button class="pbtn sm" data-act="socIgnore" data-id="${id}">✕</button></div>`).join("")}`:""}
-    <h4 class="soch">FRIENDS (${fr.length})</h4>
-    ${fr.length?fr.map(([id,f])=>`<button class="sfr sbtn" data-act="socOpen" data-id="${id}">${socOnline(f)?`<i class="sdot"></i>`:`<i class="sdot off"></i>`}<span class="grow"><b>${esc(f.name||"…")}</b><br><small class="hint">${socOnline(f)?"online"+(f.doing?" · "+esc(f.doing):""):socAgo(f.last)}</small></span>${f.unread?`<em>${f.unread}</em>`:""}</button>`).join("")
-      :`<p class="hint">No friends yet. Share your code, or paste theirs above.</p>`}
-    ${typeof Notification!=="undefined"&&Notification.permission==="default"?`<button class="pbtn sm" style="margin-top:10px" data-act="socNotif">🔔 ALERT ME WHEN THE GAME IS IN THE BACKGROUND</button>`:""}
-    <p class="hint" style="margin-top:12px;font-size:11px">Messages go through a public relay, so don't send anything private.</p>`;
-  const a=$("socAdd");if(a)a.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")ACT.socAddBtn();};
-}
-function socSend(){const inp=$("socTxt"),txt=(inp.value||"").trim();if(!txt)return;const id=SOCX.chat,mid=Math.random().toString(36).slice(2,10);
-  const m={me:1,txt,t:Date.now(),mid,st:0};(SOC.msgs[id]=SOC.msgs[id]||[]).push(m);socSave();socRender();
-  const go=tries=>Promise.resolve(socPost("otci-"+id,{k:"msg",f:SOC.me.id,n:SOC.me.name,txt,mid})).then(r=>{if(r&&r.ok===false)throw 0;if(!m.st)m.st=1;socSave();if(SOCX.open&&SOCX.chat===id)socRender();})
-    .catch(()=>{if(tries<3)setTimeout(()=>go(tries+1),1500*(tries+1));else{m.st=-1;socSave();if(SOCX.open)socRender();}});go(0);}
+
+const CH={ws:null,me:null,on:{},log:[],dm:store.get("otc.chat.dm",{}),mute:store.get("otc.chat.mute",{}),view:"pub",peer:null,open:false,unread:0,
+  lastAct:Date.now(),hiddenAt:0,tries:0,fails:0,replaced:false,st:"",stAt:0,retry:null,state:"off"};
+const CH_IDLE=15*60e3,CH_HIDE=2*60e3;
+function chatKey(){let k=store.get("otc.chatKey","");if(!/^[a-z0-9]{24}$/.test(k)){k=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");store.set("otc.chatKey",k);}return k;}
+const chatSaveDm=()=>{const ids=Object.keys(CH.dm).sort((a,b)=>chatLast(CH.dm[b])-chatLast(CH.dm[a]));ids.slice(40).forEach(i=>delete CH.dm[i]);for(const i in CH.dm)CH.dm[i].m=CH.dm[i].m.slice(-60);store.set("otc.chat.dm",CH.dm);};
+const chatLast=th=>th&&th.m.length?th.m[th.m.length-1].t:0;
+const chatDmUnread=()=>Object.values(CH.dm).reduce((a,t)=>a+(t.u||0),0);
+const chatOnlineN=()=>Object.keys(CH.on).length;
+function socUnread(){return chatDmUnread();}
+function socTitle(){const n=socUnread();document.title=(n?`(${n}) `:"")+"One in a Cupidium";}
+function chatWant(){return socOn()&&!!lbMe()&&!CH.replaced&&(CH.fails<3||CH.open)&&!(document.hidden&&Date.now()-CH.hiddenAt>CH_HIDE)&&(CH.open||Date.now()-CH.lastAct<CH_IDLE);}
+function chatConnect(){
+  if(CH.ws||!chatWant())return;clearTimeout(CH.retry);CH.state="connecting";
+  const u=SOC_RELAY.replace(/^http/,"ws")+"chat?k="+chatKey()+"&n="+encodeURIComponent(lbMe())+"&d="+encodeURIComponent(socDoing())+"&fl="+encodeURIComponent(JSON.stringify(typeof flMine==="function"?flMine():{}));
+  let ws;try{ws=new WebSocket(u);}catch(e){CH.state="off";return;}CH.ws=ws;CH.st=socDoing();CH.stAt=Date.now();
+  let opened=false;ws.onopen=()=>{opened=true;CH.tries=0;CH.fails=0;};
+  ws.onmessage=ev=>{if(ev.data==="pong")return;let m;try{m=JSON.parse(ev.data);}catch(e){return;}chatIn(m);};
+  ws.onclose=()=>{if(CH.ws!==ws)return;CH.ws=null;CH.on={};CH.state="off";if(!opened)CH.fails++;chatBadge();chatRender();
+    if(!CH.replaced&&chatWant()){CH.tries++;CH.retry=setTimeout(chatConnect,Math.min(60e3,2000*2**Math.min(5,CH.tries-1)));}};
+  ws.onerror=()=>{};chatRender();}
+function chatClose(){clearTimeout(CH.retry);const ws=CH.ws;CH.ws=null;CH.on={};CH.state="off";if(ws)try{ws.close(1000);}catch(e){}chatBadge();chatRender();}
+function chatSendRaw(o){if(CH.ws&&CH.ws.readyState===1){try{CH.ws.send(JSON.stringify(o));return true;}catch(e){}}return false;}
+function chatThread(id,n){const th=CH.dm[id]=CH.dm[id]||{n:n||"?",m:[],u:0};if(n)th.n=String(n).slice(0,16);return th;}
+function chatIn(m){
+  if(m.k==="hi"){CH.me=m.me;CH.state="on";CH.on={};(m.on||[]).forEach(p=>CH.on[p.i]=p);CH.log=(m.h||[]).slice(-80);
+    (m.dm||[]).forEach(d=>chatGotDm(d,true));const n=(m.dm||[]).length;if(n)notify({icon:"💬",title:`${n} message${n>1?"s":""} while you were away`,body:"",go:()=>chatShow("dms")});}
+  else if(m.k==="bye"){CH.replaced=true;chatClose();CH.state="replaced";}
+  else if(m.k==="on"){CH.on[m.i]={i:m.i,n:m.n,d:m.d||"",fl:m.fl||null};if(CH.dm[m.i])CH.dm[m.i].n=m.n;}
+  else if(m.k==="off")delete CH.on[m.i];
+  else if(m.k==="st"){const p=CH.on[m.i];if(p){p.d=m.d||"";p.fl=m.fl||p.fl;}}
+  else if(m.k==="say"){if(CH.log.some(x=>x.mid===m.mid&&x.i===m.i))return;CH.log.push(m);if(CH.log.length>80)CH.log.shift();
+    if(m.i!==CH.me&&!CH.mute[m.i]&&!(CH.open&&CH.view==="pub"))CH.unread++;}
+  else if(m.k==="dm")chatGotDm(m,false);
+  else if(m.k==="dmok"){const th=chatThread(m.to);const x=th.m.find(q=>q.me&&q.mid===m.mid);if(x){x.st=m.on?2:1;x.x=m.x;}chatSaveDm();}
+  else if(m.k==="slow")toast("Slow down a little: max 6 messages every 15 seconds");
+  chatBadge();chatRender();}
+function chatGotDm(d,quiet){if(CH.mute[d.i])return;const th=chatThread(d.i,d.n);if(th.m.some(q=>q.mid===d.mid&&!q.me))return;
+  th.m.push({me:0,x:d.x,t:d.t,mid:d.mid});const looking=CH.open&&CH.view==="dm"&&CH.peer===d.i;if(!looking)th.u=(th.u||0)+1;chatSaveDm();
+  if(!looking&&!quiet)notify({icon:"💬",title:d.n,body:d.x.slice(0,80),tag:"dm"+d.i,go:()=>chatShow("dm",d.i)});socTitle();}
+function chatSay(){const el=$("chIn"),x=(el&&el.value||"").trim().slice(0,200);if(!x)return;
+  if(!chatSendRaw({k:"say",x,mid:Math.random().toString(36).slice(2,10)}))return toast("Chat isn't connected yet");el.value="";}
+function chatDm(txt){const el=$("socTxt"),x=String(txt!=null?txt:(el&&el.value)||"").trim().slice(0,200),id=CH.peer;if(!x||!id)return;
+  const mid=Math.random().toString(36).slice(2,10),th=chatThread(id,(CH.on[id]||{}).n);th.m.push({me:1,x,t:Date.now(),mid,st:0});chatSaveDm();
+  if(!chatSendRaw({k:"dm",to:id,x,mid}))th.m[th.m.length-1].st=-1;if(el&&txt==null)el.value="";chatRender();}
+function chatStatus(){const d=socDoing();if(d!==CH.st&&Date.now()-CH.stAt>60e3&&chatSendRaw({k:"st",d,fl:typeof flMine==="function"?flMine():null})){CH.st=d;CH.stAt=Date.now();}}
+// ---- the CHAT button (bottom left) and the drawer
+function chatBadge(){const b=$("socBtn");if(!b)return;const u=chatDmUnread()+CH.unread,n=chatOnlineN();
+  b.innerHTML=`💬 CHAT${CH.state==="on"?` <i class="sdot"></i>${n}`:""}${u?`<em>${u}</em>`:""}`;socTitle();}
+function socBadge(){chatBadge();}
+function chatShow(view,peer){CH.view=view||CH.view;if(peer)CH.peer=peer;chatToggle(true);}
+function chatToggle(force){CH.open=force!==undefined?force:!CH.open;SOCX.open=CH.open;const d=$("socDrawer");d.hidden=!CH.open;
+  if(CH.open){CH.lastAct=Date.now();chatConnect();chatRender();}}
+function socToggle(f){chatToggle(f);}
+const chatWho=(i,n,fl)=>typeof flName==="function"?flName(n,fl||{}):`<b>${esc(n)}</b>`;
+const chatTime=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function chatRender(){
+  const d=$("socDrawer");if(!d||d.hidden)return;SOCX.chat=CH.view==="dm"?CH.peer:null;
+  const dmU=chatDmUnread(),tab=(v,l)=>`<button class="${CH.view===v||(v==="dms"&&CH.view==="dm")?"on":""}" data-act="chView" data-v="${v}">${l}</button>`;
+  const head=`<div class="sochead"><b>CHAT</b><button class="pbtn sm" data-act="socClose">✕</button></div>
+    <div class="chtabs">${tab("pub","PUBLIC"+(CH.unread&&CH.view!=="pub"?` <em>${CH.unread}</em>`:""))}${tab("who",`ONLINE${CH.state==="on"?" "+chatOnlineN():""}`)}${tab("dms","DMS"+(dmU?` <em>${dmU}</em>`:""))}</div>`;
+  if(!socOn()){d.innerHTML=head+`<p class="hint">Chat works on the GitHub version of the game.</p>`;return;}
+  if(!lbMe()){d.innerHTML=head+`<p class="hint">Pick a username to chat.</p><button class="pbtn c m-nova" data-act="chName">PICK A USERNAME</button>`;return;}
+  if(CH.state==="replaced"){d.innerHTML=head+`<p class="hint">Chat is open in another tab. Use it there, or reconnect here.</p><button class="pbtn c m-nova" data-act="chRe">USE CHAT HERE</button>`;return;}
+  const wait=CH.state==="on"?"":CH.fails>=3&&!CH.ws?`<p class="hint">Chat can't connect right now. <a href="#" data-act="chRe">Try again</a></p>`:`<p class="hint">Connecting…</p>`;
+  if(CH.view==="pub"){CH.unread=0;
+    const log=CH.log.filter(m=>!CH.mute[m.i]);
+    d.innerHTML=head+wait+`<div class="socmsgs chlog" id="chLog">${log.length?log.map(m=>`<div class="chline"><button class="chname" data-act="chOpen" data-id="${esc(m.i)}" data-n="${esc(m.n)}" title="Message ${esc(m.n)}">${chatWho(m.i,m.n,m.fl)}</button> <span>${esc(m.x)}</span> <small>${chatTime(m.t)}</small></div>`).join(""):`<p class="hint">No messages yet. Say hi!</p>`}</div>
+      <div class="row socsend"><input id="chIn" maxlength="200" placeholder="message everyone…" autocomplete="off"><button class="pbtn c m-nova" data-act="chSay">SEND</button></div>
+      <p class="hint" style="font-size:11px;margin-top:6px">Everyone online can read this. Tap a name to DM them. Be nice!</p>`;
+    const L=$("chLog");L.scrollTop=L.scrollHeight;const inp=$("chIn");inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")chatSay();};if(!matchMedia("(pointer:coarse)").matches)inp.focus();chatBadge();return;}
+  if(CH.view==="who"){const ppl=Object.values(CH.on).sort((a,b)=>(b.i===CH.me)-(a.i===CH.me)||String(a.n).localeCompare(b.n));
+    d.innerHTML=head+wait+(ppl.length?ppl.map(p=>`<div class="sfr"><i class="sdot"></i><span class="grow">${chatWho(p.i,p.n,p.fl)}${p.i===CH.me?` <small class="hint">(you)</small>`:""}<br><small class="hint">${esc(p.d||"")}</small></span>${p.i===CH.me?"":`<button class="pbtn sm c m-ice" data-act="chOpen" data-id="${esc(p.i)}" data-n="${esc(p.n)}">DM</button>`}</div>`).join(""):CH.state==="on"?`<p class="hint">Nobody else is online right now.</p>`:"");return;}
+  if(CH.view==="dms"){const th=Object.entries(CH.dm).filter(([i])=>!CH.mute[i]).sort((a,b)=>chatLast(b[1])-chatLast(a[1]));
+    d.innerHTML=head+(th.length?th.map(([i,t])=>{const l=t.m[t.m.length-1];return `<button class="sfr sbtn" data-act="chOpen" data-id="${esc(i)}" data-n="${esc(t.n)}">${CH.on[i]?`<i class="sdot"></i>`:`<i class="sdot off"></i>`}<span class="grow"><b>${esc(t.n)}</b><br><small class="hint">${l?(l.me?"you: ":"")+esc(l.x.slice(0,40)):""}</small></span>${t.u?`<em>${t.u}</em>`:""}</button>`;}).join("")
+      :`<p class="hint">No DMs yet. Open ONLINE and tap DM next to someone.</p>`)+(typeof Notification!=="undefined"&&Notification.permission==="default"?`<button class="pbtn sm" style="margin-top:10px" data-act="socNotif">🔔 ALERT ME WHEN THE GAME IS IN THE BACKGROUND</button>`:"");return;}
+  // one DM thread
+  const id=CH.peer,t=chatThread(id),on=CH.on[id];t.u=0;chatSaveDm();chatBadge();
+  d.innerHTML=`<div class="sochead"><button class="pbtn sm" data-act="chView" data-v="dms">◀</button><b>${esc(t.n)} <span class="hint">${on?`<i class="sdot"></i>online${on.d?" · "+esc(on.d):""}`:"offline"}</span></b><button class="pbtn sm" data-act="socClose">✕</button></div>
+    <div class="socmsgs" id="socMsgs">${t.m.length?t.m.map(m=>`<div class="smsg ${m.me?"me":""}"><span>${esc(m.x)}</span><small>${chatTime(m.t)}${m.me?(m.st===2?" · ✓ delivered":m.st===1?" · they'll get it when they're online":m.st===-1?" · ⚠ not sent":" · sending…"):""}</small></div>`).join(""):`<p class="hint">Say hi to ${esc(t.n)}. Messages to someone offline wait for them (up to a day).</p>`}</div>
+    <div class="row socsend"><input id="socTxt" maxlength="200" placeholder="message…" autocomplete="off"><button class="pbtn c m-nova" data-act="socSend">SEND</button></div>
+    <div class="row" style="margin-top:8px;gap:6px"><button class="pbtn sm c m-fire" data-act="duelNew" data-id="${esc(id)}">⚔️ DUEL</button><button class="pbtn sm" style="opacity:.75" data-act="chMute" data-id="${esc(id)}">🚫 MUTE</button></div>`;
+  const box=$("socMsgs");box.scrollTop=box.scrollHeight;const inp=$("socTxt");if(!matchMedia("(pointer:coarse)").matches)inp.focus();inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")chatDm();};}
+function socRender(){chatRender();}
+// duels still post their link into the open DM through socSend
+function socSend(){chatDm();}
+function socPing(){}function socStart(){}function socPresence(){}
 Object.assign(ACT,{
-  social:()=>socToggle(),socClose:()=>socToggle(false),socBack:()=>{SOCX.view="list";socRender();},
-  socRename:()=>{SOCX.view="setup";socRender();},
-  socSetName:()=>{const v=($("socName").value||"").trim().slice(0,16);if(!v)return;setTimeout(()=>devPing(true),300);const first=!SOC.me;SOC.me=SOC.me||{id:socId()};SOC.me.name=v;socSave();SOCX.view="list";if(first)socStart();else socPing();socRender();socBadge();},
-  socRestore:()=>{const c=socNorm($("socRestore").value);if(c.length!==10)return;const nm=($("socName").value||"").trim().slice(0,16)||"Player";SOC.me={id:c,name:nm};SOC.lastIn="12h";socSave();
-    try{SOCX.esIn&&SOCX.esIn.close();}catch(e){}SOCX.esIn=null;SOCX.view="list";socStart();socRender();},
-  socAddBtn:()=>{const c=socNorm($("socAdd").value),err=$("socErr");if(c.length!==10){err.textContent="Friend codes look like ABCDE-FGHJK.";return;}
-    if(c===SOC.me.id){err.textContent="That's your own code.";return;}if(SOC.friends[c]){err.textContent="Already friends.";return;}
-    SOC.friends[c]={name:SOC.reqs[c]?SOC.reqs[c].name:"(waiting…)",added:Date.now()};delete SOC.reqs[c];socPost("otci-"+c,{k:"req",f:SOC.me.id,n:SOC.me.name});socSave();socPresence();socRender();socBadge();},
-  socAccept:b=>{const id=b.dataset.id,r=SOC.reqs[id];SOC.friends[id]={name:r?r.name:"friend",added:Date.now()};delete SOC.reqs[id];socPost("otci-"+id,{k:"acc",f:SOC.me.id,n:SOC.me.name});socSave();socPresence();socRender();socBadge();},
-  socIgnore:b=>{delete SOC.reqs[b.dataset.id];socSave();socRender();socBadge();},
-  socOpen:b=>{SOCX.view="chat";SOCX.chat=b.dataset.id;socRender();},
-  socSend:()=>socSend(),socNotif:()=>socAskNotif(),
-  socRemove:b=>{delete SOC.friends[b.dataset.id];delete SOC.msgs[b.dataset.id];SOCX.view="list";socSave();socPresence();socRender();socBadge();}
+  social:()=>chatToggle(),socClose:()=>chatToggle(false),socSend:()=>chatDm(),chSay:()=>chatSay(),
+  chView:b=>{CH.view=b.dataset.v;chatRender();chatBadge();},
+  chOpen:b=>{const id=b.dataset.id;if(!id||id===CH.me)return;chatThread(id,b.dataset.n);CH.peer=id;CH.view="dm";chatRender();},
+  chMute:b=>{const id=b.dataset.id,t=CH.dm[id];if(!confirm(`Mute ${t?t.n:"this player"}? You won't see their messages any more.`))return;CH.mute[id]=1;store.set("otc.chat.mute",CH.mute);delete CH.dm[id];chatSaveDm();CH.view="pub";chatRender();chatBadge();},
+  chName:()=>{chatToggle(false);nameGate();},chRe:()=>{CH.replaced=false;CH.fails=0;CH.tries=0;CH.state="off";chatConnect();},
+  socNotif:()=>{try{Notification.requestPermission().then(()=>chatRender());}catch(e){}}
 });
 (()=>{const btn=document.createElement("button");btn.id="socBtn";btn.className="glass";btn.dataset.act="social";document.body.appendChild(btn);
   const d=document.createElement("div");d.id="socDrawer";d.className="glass";d.hidden=true;document.body.appendChild(d);
   d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("keyup",e=>e.stopPropagation());
-  socBadge();socStart();})();
+  const act=()=>{CH.lastAct=Date.now();if(!CH.ws&&chatWant())chatConnect();};
+  addEventListener("pointerdown",act,{passive:true});addEventListener("keydown",act,{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)CH.hiddenAt=Date.now();else act();});
+  // every 30 s: keepalive ping (answered by the relay without waking it), drop the connection when hidden/idle, status updates
+  setInterval(()=>{if(CH.ws&&!chatWant()&&!CH.open)return chatClose();if(CH.ws&&CH.ws.readyState===1){try{CH.ws.send("ping");}catch(e){}chatStatus();}else if(!CH.ws)chatConnect();},30e3);
+  // a new name reconnects so everyone sees it
+  {const _set=store.set;store.set=function(k,v){const before=k==="oddball.name"?store.get(k,""):null;_set.call(store,k,v);if(k==="oddball.name"&&v!==before&&CH.ws){chatClose();setTimeout(chatConnect,300);}};}
+  chatBadge();setTimeout(chatConnect,2500);})();
+
+// ================= MOVE TO ANOTHER DEVICE =================
+// Your whole save (coins, chips, shards, scores, username, chat DMs…) goes to the relay gzipped under a one-use code that
+// lasts 24 hours. On the other device, enter the code: this device's save is replaced and the page reloads.
+// Secrets stay on the device: AI keys and the developer key are not copied.
+const XFER_SKIP=new Set(["otc.devKey","otc.dev","oddball.ai","otc.relayUrl","otc.perf","otc.gate"]);
+const xferUrl=()=>SOC_RELAY+"xfer";
+const xferCode=c=>String(c||"").toUpperCase().replace(/(.{5})(.{5})/,"$1-$2");
+async function xferMake(){
+  const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!XFER_SKIP.has(k))o[k]=localStorage.getItem(k);}
+  const raw=new Blob([JSON.stringify({v:1,at:Date.now(),s:o})]).stream().pipeThrough(new CompressionStream("gzip"));
+  const r=await fetch(xferUrl(),{method:"POST",body:await new Response(raw).arrayBuffer()});const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.code)throw new Error(j.error||("HTTP "+r.status));return j.code;}
+async function xferTake(code){
+  const r=await fetch(xferUrl()+"?c="+encodeURIComponent(socNorm(code)));if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||("HTTP "+r.status));}
+  const txt=await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream("gzip"))).text(),j=JSON.parse(txt);
+  if(!j||j.v!==1||!j.s)throw new Error("that save looks broken");return j;}
+function xferCard(){return `<div class="glass card" id="xferCard"><h3 style="font-size:13px">MOVE TO ANOTHER DEVICE</h3>
+  <p class="hint">Copies everything (username, coins, chips, shards, scores, unlocks, DMs) to another device. AI keys aren't copied.</p>
+  <div class="row"><button class="pbtn c m-nova" data-act="xferMake">GET A MOVE CODE</button></div><p class="hint" id="xferOut"></p>
+  <span class="lbl">GOT A CODE FROM YOUR OTHER DEVICE?</span><div class="row"><input id="xferIn" placeholder="ABCDE-FGHJK" autocomplete="off" style="flex:1;text-align:center"><button class="pbtn c m-ice" data-act="xferTake">MOVE MY SAVE HERE</button></div>
+  <p class="hint" id="xferMsg"></p></div>`;}
+Object.assign(ACT,{
+  xferMake:async b=>{const out=$("xferOut");if(!socOn())return out.textContent="Moving works on the GitHub version of the game.";b.disabled=true;out.textContent="Making a code…";
+    try{const c=await xferMake();out.innerHTML=`Your code: <b class="xcode">${xferCode(c)}</b> <button class="pbtn sm" data-act="copy" data-share="${xferCode(c)}">COPY</button><br>Enter it on the other device within 24 hours. It works once. Make a new code if you keep playing here first.`;}
+    catch(e){out.innerHTML=`<span class="err">Couldn't make a code: ${esc(e.message)}</span>`;}b.disabled=false;},
+  xferTake:async b=>{const msg=$("xferMsg"),c=socNorm($("xferIn").value);if(c.length!==10)return msg.textContent="Codes look like ABCDE-FGHJK.";
+    if(!confirm("Replace everything on THIS device with the save from your other device? This device's own progress will be lost."))return;
+    b.disabled=true;msg.textContent="Moving…";
+    try{const j=await xferTake(c);const keep={};XFER_SKIP.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)keep[k]=v;});
+      localStorage.clear();for(const k in keep)localStorage.setItem(k,keep[k]);for(const k in j.s)if(!XFER_SKIP.has(k))try{localStorage.setItem(k,j.s[k]);}catch(e){}
+      // nothing may write the old in-memory state back while the page reloads
+      store.set=()=>{};try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};}catch(e){}
+      msg.textContent="Done! Reloading…";setTimeout(()=>location.reload(),600);}
+    catch(e){b.disabled=false;msg.innerHTML=`<span class="err">${esc(e.message)}</span>`;}}
+});
 
 // ================= TITLE POLL (landing page) =================
 // Live vote through the same public relay as friends. Every open copy re-shares the full tally now and
@@ -8981,6 +9033,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.8","t":"Public chat","d":"Nov 29, 2026","s":{"Chat":["New PUBLIC CHAT (bottom left) replaces Friends: talk with everyone who's playing right now","ONLINE shows who's on and what they're playing. Tap DM to message one person, or tap a name in the chat","DMs to someone who's offline wait for them for up to a day","Mute anyone you don't want to hear from, and challenge someone to a duel from your DMs","Bad words are hidden, and you can send up to 6 messages every 15 seconds"],"Settings":["MOVE TO ANOTHER DEVICE: get a code, type it on your other device, and your whole save comes with you (username, coins, chips, shards, scores, unlocks and DMs). AI keys aren't copied"],"Prompts":["Name a chess term: openings, gambits and defenses count (it now says so), and the Witty Alien Gambit and the Intercontinental Ballistic Missile Gambit (ICBM) are in"],"Bug fixes":["Moving to a new device with your friend code didn't bring your coins, name or progress. The new move code in Settings brings everything"]}},
  {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["Answers feel more rewarding: right before your answer lands, the rarity bar charges up one colour at a time in a fast roll that speeds up, with rising notes, like drift sparks. Rarer answers charge further and harder","Your answer lands with a bounce, a shockwave ring and a screen shake that gets bigger the rarer it is, plus a chord that gets brighter with rarity","Points count up with coin sounds when your answer lands, and your altitude box pops","Time's up makes the reveal wobble","Last 5 seconds: each tick gets higher and the clock pulses red","Endless streaks glow blue at ×1.5, orange at ×2 and purple at ×3"]}},
  {"v":"5.6","d":"Nov 29, 2026","s":{"Off the Charts":["New answer reveal: your answer sinks in big and glowing in its rarity colour, flashing bright as it appears, with the rarity (glowing in its colour) and points sinking in with it"]}},
  {"v":"5.5","d":"Nov 28, 2026","s":{"Arcade":["New game: DING LAO SHI. Fold paper hearts while the teacher writes on the board, freeze when the chalk stops, and answer surprise pop quizzes on element symbols. Three strikes and it's detention"]}},
@@ -9523,11 +9576,6 @@ function sseTap(es,extra){let fn=null;try{Object.defineProperty(es,"onmessage",{
 // re-share my flair with the regular "my scores" posts
 setTimeout(()=>{try{flShare();}catch(e){}},12000);setInterval(()=>{try{if(Object.keys(flMine()).length)flShare();}catch(e){}},4*3600e3);
 
-// ---- friends: send flair + a few stats with presence; show their card in the chat ----
-{const _p=socPing;socPing=function(st="on"){if(SOC.me&&st==="on"){socPost("otcp-"+SOC.me.id,{f:SOC.me.id,n:SOC.me.name,st,d:socDoing(),fl:flMine(),cs:myCs()});return;}return _p(st);};}
-{const _sr=socRender;socRender=function(){_sr();try{if(SOCX.view==="chat"&&SOC.friends[SOCX.chat]){const f=SOC.friends[SOCX.chat],head=document.querySelector("#socDrawer .sochead");
-  if(head&&!document.getElementById("socCard"))head.insertAdjacentHTML("afterend",`<div id="socCard">${flCard(f.name||"Friend",f.fl||{},csRows(f.cs))}</div>`);}
-  if(SOCX.view==="list")document.querySelectorAll('#socDrawer .sfr.sbtn').forEach(b=>{const f=SOC.friends[b.dataset.id];const bb=b.querySelector(".grow>b");if(f&&f.fl&&bb)bb.outerHTML=flName(f.name||"…",f.fl);});}catch(e){}};}
 
 // ---- Daily bounty: rarest answers in today's Daily win a chip pot (paid the next day) ----
 const BOUNTY_POT=2000;
