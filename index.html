@@ -215,10 +215,8 @@ input:focus,select:focus{outline:none;--bc:var(--acc)}
 .chtabs button.on{background:color-mix(in srgb,var(--p2) 45%,transparent);color:var(--ink)}.chtabs em{font-style:normal;background:#ff5fd2;color:#fff;border-radius:9px;padding:0 5px;font-size:8px}
 .chlog{gap:4px}.chline{position:relative;line-height:1.4;overflow-wrap:anywhere;padding:2px 4px;margin:0 -4px}.chline small{font-size:9px;color:var(--muted)}
 .chline:hover{background:rgba(255,255,255,.05)}.chlog{gap:0!important}.chline.cont{padding-top:1px}.chline:not(.cont){margin-top:8px}.chhd small{font-size:9px;color:var(--muted)}.chtx{overflow-wrap:anywhere}
-.chact small{align-self:center;margin-right:4px}.chgap{height:16px}.chlog>*{flex-shrink:0}.chlog .chday+.chline,.chlog .chgap+.chline{margin-top:0}
-.chimg{display:block;max-width:100%;max-height:220px;margin-top:4px;border-radius:4px;cursor:zoom-in;background:rgba(255,255,255,.05)}
-.chatt{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 8px;margin-top:6px;background:rgba(124,200,255,.1);border-left:2px solid #7ee0ff}.chatt img{height:40px;max-width:70px;object-fit:cover;border-radius:3px}.chatt span{flex:1}
-.socsend .chpick{padding:8px 10px;font-size:14px}.chact{position:absolute;right:2px;top:0;display:none;gap:2px}.chline:hover .chact{display:inline-flex}
+.chact small{align-self:center;margin-right:4px}.chgap{height:16px}.chact .chdev{border-color:#ff5f6d;color:#ffb3b8}.chlog>*{flex-shrink:0}.chlog .chday+.chline,.chlog .chgap+.chline{margin-top:0}
+.chact{position:absolute;right:2px;top:0;display:none;gap:2px}.chline:hover .chact{display:inline-flex}
 .chact button{background:rgba(20,28,70,.9);border:1px solid rgba(255,255,255,.2);color:var(--ink);cursor:pointer;font-size:12px;padding:1px 6px;line-height:1.3}
 @media (pointer:coarse){.chact{position:static;display:inline-flex;margin-left:4px;opacity:.7}}
 .chre{font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid #ff8fe0;padding-left:6px;margin-bottom:1px}.chre b{color:#ff8fe0;font-weight:400}
@@ -8343,33 +8341,18 @@ function chatIn(m){
 function chatGotDm(d,quiet){if(CH.mute[d.i])return;const th=chatThread(d.i,d.n);if(th.m.some(q=>q.mid===d.mid&&!q.me))return;
   th.m.push({me:0,x:d.x,t:d.t,mid:d.mid});const looking=CH.open&&CH.view==="dm"&&CH.peer===d.i;if(!looking)th.u=(th.u||0)+1;chatSaveDm();
   if(!looking&&!quiet)notify({icon:"💬",title:d.n,body:d.x.slice(0,80),tag:"dm"+d.i,go:()=>chatShow("dm",d.i)});socTitle();}
-// send: an attached image is uploaded to the relay first (/chatimg), then the message carries its id
-async function chatSay(){const el=$("chIn"),x=(el&&el.value||"").trim().slice(0,200),att=CH.att;if((!x&&!att)||CH.upl)return;
-  if(CH.state!=="on")return toast("Chat isn't connected yet");
+function chatSay(){const el=$("chIn"),x=(el&&el.value||"").trim().slice(0,200);if(!x)return;
   const o={k:"say",x,mid:Math.random().toString(36).slice(2,10)};if(CH.reply)o.re=CH.reply;
-  if(att){CH.upl=true;chatRender();let id="";
-    try{const r=await fetch(SOC_RELAY+"chatimg?k="+chatKey(),{method:"POST",body:att.blob}),j=await r.json().catch(()=>({}));id=j.id||"";
-      if(!id)toast(j.error==="slow down"?"Wait a few seconds between images":j.error==="image limit for today"?"That's enough images for today":"Couldn't upload the image");}catch(e){toast("Couldn't upload the image");}
-    CH.upl=false;if(!id)return chatRender();o.img=id;}
-  if(!chatSendRaw(o)){chatRender();return toast("Chat isn't connected yet");}
-  const e2=$("chIn");if(e2)e2.value="";if(att){URL.revokeObjectURL(att.url);CH.att=null;}CH.reply=null;chatRender();}
-// shrink a picked / pasted / dropped image to WebP (JPEG if the browser can't make WebP) under the relay's 200 KB cap
-async function chatShrink(file){const bmp=await createImageBitmap(file);
-  for(const [side,q] of [[1280,.82],[1024,.75],[800,.7],[640,.6],[480,.5]]){const s=Math.min(1,side/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
-    c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    let b=await new Promise(r=>c.toBlob(r,"image/webp",q));if(!b||b.type!=="image/webp")b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));
-    if(b&&b.size<=195e3)return b;}
-  return null;}
-async function chatAttach(file){if(!file||!/^image\//.test(file.type))return toast("That isn't an image");if(file.size>25e6)return toast("That image is too big");
-  let b=null;try{b=await chatShrink(file);}catch(e){}if(!b)return toast("Couldn't use that image");
-  if(CH.att)URL.revokeObjectURL(CH.att.url);CH.att={blob:b,url:URL.createObjectURL(b)};CH.view="pub";chatRender();const i=$("chIn");if(i)i.focus();}
+  if(!chatSendRaw(o))return toast("Chat isn't connected yet");el.value="";if(CH.reply){CH.reply=null;chatRender();}}
 // day labels for the public log: Today, Yesterday, then "Fri, Nov 27"
 function chatDay(t){const d=new Date(t),k=d.toDateString(),n=new Date();if(k===n.toDateString())return"Today";
   n.setDate(n.getDate()-1);if(k===n.toDateString())return"Yesterday";return d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});}
 // one public message: optional reply quote (tap it to jump to the original), name, text, time, and reply / delete (your own) buttons
 // cont = same sender as the message above, within 7 minutes: no name line (like Discord); its time shows on hover
 function chatLine(m,cont){const mine=m.i===CH.me;
-  return `<div class="chline${cont?" cont":""}" id="chm-${esc(m.mid)}">${m.re?`<div class="chre" data-act="chJump" data-mid="${esc(m.re.mid)}">↪ <b>${esc(m.re.n)}</b> ${esc(m.re.x)}</div>`:""}${cont?"":`<div class="chhd"><button class="chname" data-act="chOpen" data-id="${esc(m.i)}" data-n="${esc(m.n)}" title="Message ${esc(m.n)}">${chatWho(m.i,m.n,m.fl)}</button> <small>${chatTime(m.t)}</small></div>`}${m.x?`<div class="chtx">${esc(m.x)}</div>`:""}${m.img?`<img class="chimg" src="${esc(SOC_RELAY)}chatimg/${esc(m.img)}" alt="image from ${esc(m.n)}" loading="lazy" data-act="chImg" onerror="this.outerHTML='<div class=&quot;hint&quot;>image removed</div>'">`:""}<span class="chact">${cont?`<small>${chatTime(m.t)}</small>`:""}<button data-act="chReply" data-mid="${esc(m.mid)}" title="Reply">↩</button>${mine?`<button data-act="chDel" data-mid="${esc(m.mid)}" title="Delete">🗑</button>`:""}</span></div>`;}
+  return `<div class="chline${cont?" cont":""}" id="chm-${esc(m.mid)}">${m.re?`<div class="chre" data-act="chJump" data-mid="${esc(m.re.mid)}">↪ <b>${esc(m.re.n)}</b> ${esc(m.re.x)}</div>`:""}${cont?"":`<div class="chhd"><button class="chname" data-act="chOpen" data-id="${esc(m.i)}" data-n="${esc(m.n)}" title="Message ${esc(m.n)}">${chatWho(m.i,m.n,m.fl)}</button> <small>${chatTime(m.t)}</small></div>`}<div class="chtx">${esc(m.x)}</div><span class="chact">${cont?`<small>${chatTime(m.t)}</small>`:""}<button data-act="chReply" data-mid="${esc(m.mid)}" title="Reply">↩</button>${mine?`<button data-act="chDel" data-mid="${esc(m.mid)}" title="Delete">🗑</button>`:chatIsDev()?`<button class="chdev" data-act="chDevDel" data-mid="${esc(m.mid)}" data-id="${esc(m.i)}" title="Developer: delete for everyone">🛡🗑</button>`:""}</span></div>`;}
+// the developer (this device holds the dev signing key) can delete anyone's public message
+const chatIsDev=()=>!!devKeyJwk(store.get("otc.devKey",""));
 function chatDm(txt){const el=$("socTxt"),x=String(txt!=null?txt:(el&&el.value)||"").trim().slice(0,200),id=CH.peer;if(!x||!id)return;
   const mid=Math.random().toString(36).slice(2,10),th=chatThread(id,(CH.on[id]||{}).n);th.m.push({me:1,x,t:Date.now(),mid,st:0});chatSaveDm();
   if(!chatSendRaw({k:"dm",to:id,x,mid}))th.m[th.m.length-1].st=-1;if(el&&txt==null)el.value="";chatRender();}
@@ -8400,11 +8383,9 @@ function chatRender(){
       if(k!==day){sep=`<div class="chday"><span>${esc(k)}</span></div>`;day=k;prev=null;}else if(prev&&m.t-prev.t>=20*60e3){sep=`<div class="chgap"></div>`;prev=null;}
       const cont=!!prev&&prev.i===m.i&&m.t-prev.t<7*60e3&&!m.re;prev=m;return sep+chatLine(m,cont);}).join("");
     d.innerHTML=head+wait+`<div class="socmsgs chlog" id="chLog">${log.length?lines:`<p class="hint">No messages yet. Say hi!</p>`}</div>
-      ${CH.reply?`<div class="chrebar"><span>Replying to <b>${esc(CH.reply.n)}</b>: ${esc(CH.reply.x)}</span><button class="pbtn sm" data-act="chReplyX" title="Cancel reply">✕</button></div>`:""}${CH.att?`<div class="chatt"><img src="${CH.att.url}" alt=""><span>${CH.upl?"Uploading…":"Image ready to send"}</span>${CH.upl?"":`<button class="pbtn sm" data-act="chAttX" title="Remove image">✕</button>`}</div>`:""}<div class="row socsend"><input type="file" id="chFile" accept="image/*" hidden><button class="pbtn chpick" data-act="chPick" title="Send an image (or paste / drop one)">🖼</button><input id="chIn" maxlength="200" placeholder="message everyone…" autocomplete="off"><button class="pbtn c m-nova" data-act="chSay">SEND</button></div>
+      ${CH.reply?`<div class="chrebar"><span>Replying to <b>${esc(CH.reply.n)}</b>: ${esc(CH.reply.x)}</span><button class="pbtn sm" data-act="chReplyX" title="Cancel reply">✕</button></div>`:""}<div class="row socsend"><input id="chIn" maxlength="200" placeholder="message everyone…" autocomplete="off"><button class="pbtn c m-nova" data-act="chSay">SEND</button></div>
       <p class="hint" style="font-size:11px;margin-top:6px">Everyone online can read this. Tap a name to DM them. Be nice!</p>`;
-    const L=$("chLog");L.scrollTop=L.scrollHeight;const inp=$("chIn");if(draft)inp.value=draft;L.querySelectorAll("img").forEach(im=>im.addEventListener("load",()=>{L.scrollTop=L.scrollHeight;},{once:true}));
-    $("chFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)chatAttach(f);};
-    inp.onpaste=e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();chatAttach(f);}};inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")chatSay();};if(!matchMedia("(pointer:coarse)").matches)inp.focus();chatBadge();return;}
+    const L=$("chLog");L.scrollTop=L.scrollHeight;const inp=$("chIn");if(draft)inp.value=draft;inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")chatSay();};if(!matchMedia("(pointer:coarse)").matches)inp.focus();chatBadge();return;}
   if(CH.view==="who"){const ppl=Object.values(CH.on).sort((a,b)=>(b.i===CH.me)-(a.i===CH.me)||String(a.n).localeCompare(b.n));
     d.innerHTML=head+wait+(ppl.length?ppl.map(p=>`<div class="sfr"><i class="sdot"></i><span class="grow">${chatWho(p.i,p.n,p.fl)}${p.i===CH.me?` <small class="hint">(you)</small>`:""}<br><small class="hint">${esc(p.d||"")}</small></span>${p.i===CH.me?"":`<button class="pbtn sm c m-ice" data-act="chOpen" data-id="${esc(p.i)}" data-n="${esc(p.n)}">DM</button>`}</div>`).join(""):CH.state==="on"?`<p class="hint">Nobody else is online right now.</p>`:"");return;}
   if(CH.view==="dms"){const th=Object.entries(CH.dm).filter(([i])=>!CH.mute[i]).sort((a,b)=>chatLast(b[1])-chatLast(a[1]));
@@ -8424,10 +8405,11 @@ function socPing(){}function socStart(){}function socPresence(){}
 Object.assign(ACT,{
   social:()=>chatToggle(),socClose:()=>chatToggle(false),socSend:()=>chatDm(),chSay:()=>chatSay(),
   chView:b=>{CH.view=b.dataset.v;chatRender();chatBadge();},
-  chPick:()=>{const f=$("chFile");if(f)f.click();},chAttX:()=>{if(CH.att)URL.revokeObjectURL(CH.att.url);CH.att=null;chatRender();},
-  chImg:b=>{const m=$("modal");m.hidden=false;m.style.zIndex=100;m.innerHTML=`<div class="glass" style="padding:10px;text-align:center"><img src="${esc(b.src)}" alt="" style="display:block;max-width:min(90vw,1280px);max-height:80vh;margin:0 auto 8px"><button class="pbtn sm" data-act="closeModal">CLOSE</button></div>`;},
-  chReply:b=>{const m=CH.log.find(x=>x.mid===b.dataset.mid);if(!m)return;CH.reply={mid:m.mid,n:m.n,x:(m.x||"🖼 image").slice(0,60)};chatRender();const i=$("chIn");if(i)i.focus();},
+  chReply:b=>{const m=CH.log.find(x=>x.mid===b.dataset.mid);if(!m)return;CH.reply={mid:m.mid,n:m.n,x:m.x.slice(0,60)};chatRender();const i=$("chIn");if(i)i.focus();},
   chReplyX:()=>{CH.reply=null;chatRender();},
+  chDevDel:async b=>{const m=CH.log.find(x=>x.mid===b.dataset.mid&&x.i===b.dataset.id);if(!confirm(`Developer delete: remove ${m?m.n+"'s":"this"} message for everyone?`))return;
+    let sg;try{sg=await devSign({act:"chatDel",mid:b.dataset.mid,i:b.dataset.id,ts:Date.now()});}catch(e){return toast("Dev key missing on this device");}
+    if(!chatSendRaw({k:"devdel",p:sg.p,sig:sg.sig}))toast("Chat isn't connected yet");},
   chDel:b=>{if(!confirm("Delete this message for everyone?"))return;if(!chatSendRaw({k:"del",mid:b.dataset.mid}))toast("Chat isn't connected yet");},
   chJump:b=>{const el=$("chm-"+b.dataset.mid);if(!el)return toast("That message is too old to show");el.scrollIntoView({block:"center"});el.classList.remove("chflash");void el.offsetWidth;el.classList.add("chflash");},
   chOpen:b=>{const id=b.dataset.id;if(!id||id===CH.me)return;chatThread(id,b.dataset.n);CH.peer=id;CH.view="dm";chatRender();},
@@ -8438,9 +8420,6 @@ Object.assign(ACT,{
 (()=>{const btn=document.createElement("button");btn.id="socBtn";btn.className="glass";btn.dataset.act="social";document.body.appendChild(btn);
   const d=document.createElement("div");d.id="socDrawer";d.className="glass";d.hidden=true;document.body.appendChild(d);
   d.addEventListener("keydown",e=>e.stopPropagation());d.addEventListener("keyup",e=>e.stopPropagation());
-  // drop an image anywhere on the chat drawer to attach it
-  d.addEventListener("dragover",e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault();});
-  d.addEventListener("drop",e=>{const f=e.dataTransfer&&[...e.dataTransfer.files].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();chatAttach(f);}});
   const act=()=>{CH.lastAct=Date.now();if(!CH.ws&&chatWant())chatConnect();};
   addEventListener("pointerdown",act,{passive:true});addEventListener("keydown",act,{passive:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)CH.hiddenAt=Date.now();else act();});
@@ -9099,7 +9078,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
- {"v":"5.10","d":"Nov 30, 2026","s":{"Chat":["Public chat looks more like Discord: messages split by day (Today, Yesterday, then the date), a small gap after a long quiet stretch, and back-to-back messages from the same person grouped under one name","Reply to any message with ↩ (tap the quote to jump to the original) and delete your own with 🗑","Send images: tap 🖼, paste one, or drop it on the chat. Tap an image to see it big"],"Arcade":["Ding Lao Shi moved to MORE"]}},
+ {"v":"5.10","d":"Nov 30, 2026","s":{"Chat":["Public chat looks more like Discord: messages split by day (Today, Yesterday, then the date), a small gap after a long quiet stretch, and back-to-back messages from the same person grouped under one name","Reply to any message with ↩ (tap the quote to jump to the original) and delete your own with 🗑","The developer can delete any public message"],"Arcade":["Ding Lao Shi moved to MORE"]}},
  {"v":"5.9","d":"Nov 30, 2026","s":{"Party":["Aces Parties is bigger and shows on the home screen the whole 2:20 to 2:40 window, even with no parties open, with a CREATE ONE button","Your room's join code shows in the party chat corner (and on its CHAT button when it's hidden)"],"Chat":["Public chat works everywhere, even mid-game in Chicken Horse (top left, clear of your score) and the arcade"],"Bug fixes":["The JOIN button on Aces Parties works again"]}},
  {"v":"5.8","t":"Public chat","d":"Nov 29, 2026","s":{"Chat":["New PUBLIC CHAT (bottom left) replaces Friends: talk with everyone who's playing right now","ONLINE shows who's on and what they're playing. Tap DM to message one person, or tap a name in the chat","DMs to someone who's offline wait for them for up to a day","Mute anyone you don't want to hear from, and challenge someone to a duel from your DMs","Bad words are hidden, and you can send up to 6 messages every 15 seconds"],"Settings":["MOVE TO ANOTHER DEVICE: get a code, type it on your other device, and your whole save comes with you (username, coins, chips, shards, scores, unlocks and DMs). AI keys aren't copied"],"Prompts":["Name a chess term is chess terms only: openings, defenses and gambits don't count there (the prompt says so) and go in Name a chess opening, defense, or gambit","Name a chess term: \"greek gift sacrifice\" counts as the Greek Gift","Name a chess opening, defense, or gambit: the Witty Alien Gambit is in, and the ICBM is now the Intercontinental Ballistic Missile Gambit (icbm, icbmg and icbm gambit get you there)"],"Bug fixes":["Moving to a new device with your friend code didn't bring your coins, name or progress. The new move code in Settings brings everything"]}},
  {"v":"5.7","d":"Nov 29, 2026","s":{"Off the Charts":["Answers feel more rewarding: right before your answer lands, the rarity bar charges up one colour at a time in a fast roll that speeds up, with rising notes, like drift sparks. Rarer answers charge further and harder","Your answer lands with a bounce, a shockwave ring and a screen shake that gets bigger the rarer it is, plus a chord that gets brighter with rarity","Points count up with coin sounds when your answer lands, and your altitude box pops","Time's up makes the reveal wobble","Last 5 seconds: each tick gets higher and the clock pulses red","Endless streaks glow blue at ×1.5, orange at ×2 and purple at ×3"]}},
