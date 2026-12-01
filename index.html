@@ -849,6 +849,18 @@ button.lbn{all:unset;cursor:pointer;flex:1;min-width:0}button.lbn:hover b{text-d
 .bvpenta{display:block;margin:4px auto}
 .lcard{position:relative}.devtag{position:absolute;top:8px;right:8px;font-style:normal;font-family:var(--head);font-size:8px;letter-spacing:.08em;padding:3px 6px;background:#ffe14d;color:#1a1033;box-shadow:0 2px 0 rgba(0,0,0,.35);transform:rotate(2deg)}
 .devbanner{font-family:var(--head);font-size:10px;letter-spacing:.08em;text-align:center;padding:7px 10px;background:repeating-linear-gradient(45deg,#ffe14d 0 12px,#ffd000 12px 24px);color:#1a1033;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#secNote{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:12px;background:rgba(10,0,0,.92)}
+#secNote .secbox{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;background:#1a0b10;border:4px solid #ff2a2a;padding:16px;box-sizing:border-box;text-align:center}
+#secNote h2{margin:0;color:#ff2a2a;font-family:var(--head);font-size:clamp(26px,7vw,44px);line-height:1.15;letter-spacing:.04em;text-shadow:0 3px 0 #500}
+#secNote .secbody{overflow-y:auto;text-align:left;flex:1;min-height:120px;max-height:50vh;padding:10px 12px;background:rgba(255,255,255,.06);font-size:16px;line-height:1.45}
+#secNote .secbody p{margin:0 0 10px}#secNote .sech{font-weight:700;color:#ff8a8a}
+#secNote .secchk{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;cursor:pointer}#secNote .secchk input{width:22px;height:22px}
+#secNote .secchk:has(input:disabled){opacity:.45}
+.landing>.secbtn{flex-basis:100%!important;max-width:none!important;width:100%;box-sizing:border-box;grid-column:1/-1;padding:18px 12px;border:4px solid #fff;background:#d81e1e;color:#fff;font-family:var(--head);font-size:clamp(14px,3.6vw,20px);letter-spacing:.08em;cursor:pointer;animation:secPulse 1.6s ease-in-out infinite}
+.secbtn:hover{filter:brightness(1.15)}@keyframes secPulse{50%{background:#ff3b3b}}
+#acctBox{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:12px;background:rgba(5,4,20,.85);overflow:auto}
+#acctBox .acctcard{width:min(400px,100%);box-sizing:border-box;padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+#acctBox h2{margin:0;font-size:18px}#acctBox p{margin:0}#acctBox input{text-align:center;font-size:16px}#acctBox a{color:var(--acc,#8cf);cursor:pointer}
 body.gated>*:not(#gateBlock){visibility:hidden!important}
 #gateBlock{position:fixed;inset:0;z-index:2147483647;background:#fff;color:#202124;overflow:auto;font:15px/1.55 "Segoe UI",system-ui,Arial,sans-serif;text-align:left}
 #gateBlock .nx{margin:12vh 0 60px clamp(16px,23vw,240px);max-width:min(600px,calc(100% - 32px))}
@@ -5398,6 +5410,7 @@ function settings(msg){
     <div class="glass card"><h3 style="font-size:13px">GRAPHICS</h3><p class="hint">Auto switches to performance mode if the game starts to lag.</p>
       <div class="seg">${[["auto","AUTO"],["high","HIGH"],["low","PERFORMANCE"]].map(([v,l])=>`<button class="pbtn ${PERF===v?"on":""}" data-act="perf" data-v="${v}">${l}</button>`).join("")}</div></div>
     <div class="glass card"><h3 style="font-size:13px">SOUND</h3><button class="pbtn ${SND.on?"on":""}" data-act="soundSet">${SND.on?"ON":"OFF"}</button></div>
+    ${typeof acctCard==="function"?acctCard():""}
     ${typeof xferCard==="function"?xferCard():""}`);
 }
 // One box per key; when a key runs out, checking moves on to the next box.
@@ -8780,7 +8793,8 @@ function nameGate(why){if(!why&&lbMe()||$("nameGate"))return;const d=document.cr
   d.innerHTML=`<div class="glass card center" style="max-width:360px"><div class="glow cup" style="font-size:16px;padding:2px 8px">ONE IN A CUPIDIUM</div>
     <p style="margin:14px 0 8px">Enter username</p><input id="ngName" maxlength="16" placeholder="username" autocomplete="off" style="text-align:center">
     <p class="hint" id="ngErr" style="min-height:16px">${why||""}</p><button class="pbtn c m-nova big" id="ngGo">LET'S GO ▶</button>
-    <p class="hint" style="font-size:11px;margin-top:10px">Shown on leaderboards, to friends and in party rooms. You can change it later.</p></div>`;
+    <p class="hint" style="font-size:11px;margin-top:10px">Shown on leaderboards, to friends and in party rooms. You can change it later.</p>
+    <p class="hint" style="margin-top:8px"><a href="#" data-act="acctLogin" onclick="event.preventDefault()">Have an account? Log in</a></p></div>`;
   document.body.appendChild(d);const inp=$("ngName");setTimeout(()=>inp.focus(),50);
   let busy=false;const go=async()=>{if(busy)return;const v=inp.value.trim().slice(0,16),bad=t=>{$("ngErr").innerHTML=t;inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");};if(v.length<2)return bad("Type at least 2 letters.");
     busy=true;$("ngErr").textContent="Checking…";const free=await nameFree(v);busy=false;if(!free)return bad(`<b>${esc(v)}</b> is taken. Try another name.`);
@@ -9078,6 +9092,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.11","d":"Dec 1, 2026","s":{"Accounts":["After you log in you're asked to make an account with a password. It saves all your progress (current and past) so you can log in on any device or link and get it back","LOG IN is also on the username screen, and ACCOUNT in Settings shows your save, changes your password or logs out"],"Security":["A security notice appears after you log in. Scroll to the bottom and tick the box to close it","The red SECURITY NOTICE button on the home screen opens it again"]}},
  {"v":"5.10","d":"Nov 30, 2026","s":{"Chat":["Public chat looks more like Discord: messages split by day (Today, Yesterday, then the date), a small gap after a long quiet stretch, and back-to-back messages from the same person grouped under one name","Reply to any message with ↩ (tap the quote to jump to the original) and delete your own with 🗑","The developer can delete any public message"],"Arcade":["Ding Lao Shi moved to MORE"]}},
  {"v":"5.9","d":"Nov 30, 2026","s":{"Party":["Aces Parties is bigger and shows on the home screen the whole 2:20 to 2:40 window, even with no parties open, with a CREATE ONE button","Your room's join code shows in the party chat corner (and on its CHAT button when it's hidden)"],"Chat":["Public chat works everywhere, even mid-game in Chicken Horse (top left, clear of your score) and the arcade"],"Bug fixes":["The JOIN button on Aces Parties works again"]}},
  {"v":"5.8","t":"Public chat","d":"Nov 29, 2026","s":{"Chat":["New PUBLIC CHAT (bottom left) replaces Friends: talk with everyone who's playing right now","ONLINE shows who's on and what they're playing. Tap DM to message one person, or tap a name in the chat","DMs to someone who's offline wait for them for up to a day","Mute anyone you don't want to hear from, and challenge someone to a duel from your DMs","Bad words are hidden, and you can send up to 6 messages every 15 seconds"],"Settings":["MOVE TO ANOTHER DEVICE: get a code, type it on your other device, and your whole save comes with you (username, coins, chips, shards, scores, unlocks and DMs). AI keys aren't copied"],"Prompts":["Name a chess term is chess terms only: openings, defenses and gambits don't count there (the prompt says so) and go in Name a chess opening, defense, or gambit","Name a chess term: \"greek gift sacrifice\" counts as the Greek Gift","Name a chess opening, defense, or gambit: the Witty Alien Gambit is in, and the ICBM is now the Intercontinental Ballistic Missile Gambit (icbm, icbmg and icbm gambit get you there)"],"Bug fixes":["Moving to a new device with your friend code didn't bring your coins, name or progress. The new move code in Settings brings everything"]}},
@@ -11829,6 +11844,103 @@ Object.assign(ACT,{pchSend:()=>pchSend(),pchHide:()=>{PCH.hidden=true;pchDraw();
 {const _cd=clientData;clientData=function(d){if(d&&d.t==="chat"){pchMsg(d.n,d.x);return;}return _cd(d);};}
 {const _hc=hostConn;hostConn=function(c){const on=c.on.bind(c);c.on=(e,f)=>on(e,e!=="data"?f:d=>{if(d&&d.t==="chat"){if(!N||!N.host)return;const p=N.players.find(x=>x.id===c.peer);if(!p)return;
   const x=String(d.x||"").slice(0,120);if(!x.trim())return;broadcast({t:"chat",n:p.name,x});pchMsg(p.name,x);return;}return f(d);});_hc(c);};}
+// ===== Dec 1: SECURITY NOTICE. After login (never on the "not approved" page) a full-screen notice appears on every page load.
+// It closes only after scrolling to the bottom and ticking the box. A big red button on the home screen opens it again.
+const SECN=["READ EVERYTHING CAREFULLY.","there has been a recent security breach and i want to enforce better security from now on.",
+ "1. DON'T tell anyone about this website.","2. DON'T tell anyone who the developer of this game is.",
+ "3. KEEP your tab in FULLSCREEN at ALL TIMES (this is so that the url is hidden).",
+ "4. When not active in this website and you are leaving your device (even for like 30 seconds), CLOSE THE TAB. (this is how the security breach happened in the first place).",
+ "5. DON'T give anyone ANY information even if begged. (this goes for all miniscule things too)",
+ "6. DON'T PLAY THE GAME if you are next to someone who does not know about this and if they can see your screen. If they can't see your screen, make sure that IF they turn to your screen so that they can see it, CLOSE THE TAB IMMEDIATELY and REFUSE TO SAY ANYTHING ABOUT IT (EVEN THAT YOU WERE PLAYING A GAME).",
+ "7. CLOSE THE TAB if teachers are using aristotle.","8. Come to me privately if something happens or if you have a question about anything.",
+ "9. If you are the cause of a security breach, then disciplinary actions will be taken, possibly even getting BANNED.","10. Slime out Mihir on sight."];
+let SECSHOWN=false;
+function secOpen(){if($("secNote"))return;const d=document.createElement("div");d.id="secNote";
+  d.innerHTML=`<div class="secbox"><h2>PLEASE READ<br>DO NOT SKIP</h2><div class="secbody" id="secBody" tabindex="0">${SECN.map((t,i)=>`<p${i<2?' class="sech"':""}>${esc(t)}</p>`).join("")}</div>
+   <p class="hint" id="secHint">Scroll to the bottom to continue.</p>
+   <label class="secchk"><input type="checkbox" id="secChk" disabled> <span>i have read and agreed to this</span></label>
+   <button class="pbtn c m-nova big" id="secGo" disabled>CONTINUE ▶</button></div>`;
+  document.body.appendChild(d);const b=$("secBody"),c=$("secChk"),g=$("secGo");
+  const chk=()=>{if(b.scrollTop+b.clientHeight>=b.scrollHeight-4){c.disabled=false;$("secHint").textContent="";}};
+  b.addEventListener("scroll",chk);setTimeout(chk,100);c.onchange=()=>{g.disabled=!c.checked;};
+  g.onclick=()=>{if(c.checked)d.remove();};
+  for(const ev of["keydown","keyup"])d.addEventListener(ev,e=>e.stopPropagation());}
+ACT.secOpen=()=>secOpen();
+{let done=false;const t=setInterval(()=>{if(done){clearInterval(t);return;}
+  if(typeof lbMe!=="function"||!lbMe()||$("nameGate")||$("gateBlock")||(typeof gateAllowed==="function"&&!gateAllowed()))return;
+  done=true;SECSHOWN=true;secOpen();},700);}
+function secBtn(){const inner=$("panel")&&$("panel").querySelector(".inner .landing");
+  if(inner&&!$("secBtn"))inner.insertAdjacentHTML("afterbegin",`<button class="secbtn" id="secBtn" data-act="secOpen">⚠ SECURITY NOTICE: PLEASE READ ⚠</button>`);}
+{const _l=landing;landing=function(){const r=_l.apply(this,arguments);try{secBtn();}catch(e){}return r;};}
+setInterval(()=>{try{secBtn();}catch(e){}},1000);
+// ===== Dec 1: ACCOUNTS. A username + password keeps your whole save on the relay, so a new device or a new link can log in and get everything back.
+// The password never leaves the device: it is stretched with PBKDF2 and only that key is sent (the relay stores a salted hash of it).
+// The save goes up (gzipped, same data as MOVE TO ANOTHER DEVICE) when you create the account, then every 5 minutes while the tab is open and something changed.
+XFER_SKIP.add("otc.acct");
+const acctUrl=op=>SOC_RELAY+"acct/"+op,acctNorm=u=>String(u||"").trim().toLowerCase().replace(/\s+/g," ").slice(0,16),acctMe=()=>store.get("otc.acct",null);
+const acctHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+async function acctKey(u,pw){const te=new TextEncoder(),raw=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveBits"]);
+  return acctHex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:200000,salt:te.encode("cupidium-acct:"+acctNorm(u))},raw,256));}
+async function acctPack(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!XFER_SKIP.has(k))o[k]=localStorage.getItem(k);}
+  const txt=JSON.stringify({v:1,at:Date.now(),s:o});let h=5381;for(let i=0;i<txt.length;i++)h=(h*33^txt.charCodeAt(i))|0;
+  const raw=new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"));return{buf:await new Response(raw).arrayBuffer(),sig:h+":"+JSON.stringify(o).length};}
+const acctHdr=(u,k)=>({"x-acct-u":encodeURIComponent(u),"x-acct-k":k});
+async function acctErr(r){const j=await r.json().catch(()=>({}));return new Error(j.error||("HTTP "+r.status));}
+let ACCT_SIG="";
+async function acctSync(force){const a=acctMe();if(!a||!socOn())return false;
+  try{const p=await acctPack();if(!force&&p.sig===ACCT_SIG)return true;
+    const r=await fetch(acctUrl("save"),{method:"POST",headers:acctHdr(a.u,a.k),body:p.buf});if(!r.ok)throw await acctErr(r);
+    ACCT_SIG=p.sig;store.set("otc.acct",{u:a.u,k:a.k,at:Date.now()});return true;}
+  catch(e){store.set("otc.acct",{u:a.u,k:a.k,at:a.at||0,err:String(e.message||e).slice(0,80)});return false;}}
+setInterval(()=>{if(!document.hidden&&acctMe())acctSync();},5*60e3);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&acctMe())acctSync();});
+setTimeout(()=>{if(acctMe())acctSync();},20e3);
+function acctOpen(mode,from){if($("acctBox"))return;const d=document.createElement("div");d.id="acctBox";const me=lbMe()||"";
+  const draw=m=>{const mk=m==="new";
+    d.innerHTML=`<div class="acctcard glass"><h2>${mk?"CREATE YOUR ACCOUNT":"LOG IN"}</h2>
+      ${mk?`<p>Your username is <b>${esc(me)}</b>. Pick a password and all your progress (past and future) is saved to your account, so you can get it back on any device or link.</p>
+      <p class="hint">Write the password down. There is no way to reset it.</p>`
+      :`<p>Log in to get your saved progress. <b>This replaces the progress on this device.</b></p><input id="acU" maxlength="16" placeholder="username" autocomplete="username" value="${esc(me)}">`}
+      <input id="acP" type="password" placeholder="password" autocomplete="${mk?"new-password":"current-password"}" maxlength="64">
+      ${mk?`<input id="acP2" type="password" placeholder="type it again" autocomplete="new-password" maxlength="64">`:""}
+      <p class="hint" id="acMsg" style="min-height:18px"></p>
+      <button class="pbtn c m-nova big" id="acGo">${mk?"CREATE ACCOUNT ▶":"LOG IN ▶"}</button>
+      <p class="hint" style="margin-top:12px">${mk?`<a href="#" id="acSw">I already have an account</a>`:(me?`<a href="#" id="acSw">Make a new account instead</a>`:"")}${from==="prompt"?` &nbsp;·&nbsp; <a href="#" id="acNo">Not now</a>`:` &nbsp;·&nbsp; <a href="#" id="acNo">Cancel</a>`}</p></div>`;
+    const msg=t=>{$("acMsg").innerHTML=t;},sw=$("acSw"),no=$("acNo");if(sw)sw.onclick=e=>{e.preventDefault();draw(mk?"in":"new");};if(no)no.onclick=e=>{e.preventDefault();d.remove();};
+    let busy=false;const go=async()=>{if(busy)return;const pw=$("acP").value;
+      if(mk){if(pw.length<6)return msg("Use at least 6 characters.");if(pw!==$("acP2").value)return msg("The two passwords don't match.");}else if(!pw||acctNorm($("acU").value).length<2)return msg("Type your username and password.");
+      busy=true;$("acGo").disabled=true;msg("Working…");
+      try{if(mk){const k=await acctKey(me,pw),p=await acctPack();
+          const r=await fetch(acctUrl("new"),{method:"POST",headers:{...acctHdr(me,k),"x-acct-i":LB.id},body:p.buf});if(!r.ok)throw await acctErr(r);
+          ACCT_SIG=p.sig;store.set("otc.acct",{u:me,k,at:Date.now()});d.remove();toast("Account created. Your progress is saved 💖");}
+        else{const u=$("acU").value.trim(),k=await acctKey(u,pw),r=await fetch(acctUrl("load"),{headers:acctHdr(u,k)});if(!r.ok)throw await acctErr(r);
+          const j=JSON.parse(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream("gzip"))).text());if(!j||j.v!==1||!j.s)throw new Error("that save looks broken");
+          const keep={};XFER_SKIP.forEach(x=>{const v=localStorage.getItem(x);if(v!=null)keep[x]=v;});
+          localStorage.clear();for(const x in keep)localStorage.setItem(x,keep[x]);for(const x in j.s)if(!XFER_SKIP.has(x))try{localStorage.setItem(x,j.s[x]);}catch(e){}
+          localStorage.setItem("otc.acct",JSON.stringify({u,k,at:Date.now()}));
+          store.set=()=>{};try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};}catch(e){}
+          msg("Logged in! Reloading…");setTimeout(()=>location.reload(),600);return;}}
+      catch(e){busy=false;$("acGo").disabled=false;msg(`<span class="err">${esc(e.message)}</span>`);}};
+    $("acGo").onclick=go;for(const i of d.querySelectorAll("input"))i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")go();},i.onkeyup=e=>e.stopPropagation();
+    setTimeout(()=>{const f=d.querySelector("input");if(f)f.focus();},50);};
+  document.body.appendChild(d);draw(mode);}
+function acctCard(){const a=acctMe();if(!socOn())return"";
+  return a?`<div class="glass card" id="acctCard"><h3 style="font-size:13px">ACCOUNT</h3>
+    <p class="hint">Logged in as <b>${esc(a.u)}</b>. ${a.err?`<span class="err">Last save failed: ${esc(a.err)}</span>`:a.at?"Last saved "+new Date(a.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Saving…"} Progress is saved to your account every few minutes. Play on one device at a time: the newest save wins.</p>
+    <div class="row"><button class="pbtn c m-nova" data-act="acctNow">SAVE NOW</button><button class="pbtn" data-act="acctPw">CHANGE PASSWORD</button><button class="pbtn" data-act="acctOut">LOG OUT</button></div><p class="hint" id="acctMsg"></p></div>`
+  :`<div class="glass card" id="acctCard"><h3 style="font-size:13px">ACCOUNT</h3><p class="hint">Make an account with a password to keep all your progress safe, even on a new device or link.</p>
+    <div class="row"><button class="pbtn c m-nova" data-act="acctNew">CREATE ACCOUNT</button><button class="pbtn" data-act="acctLogin">LOG IN</button></div></div>`;}
+Object.assign(ACT,{acctNew:()=>acctOpen("new"),acctLogin:()=>acctOpen("in"),
+  acctNow:async b=>{b.disabled=true;const m=$("acctMsg");if(m)m.textContent="Saving…";const ok=await acctSync(true);b.disabled=false;if(typeof settings==="function")settings();const m2=$("acctMsg");if(m2)m2.textContent=ok?"Saved.":"Couldn't save. Try again later.";},
+  acctOut:()=>{if(!confirm("Log out? Your progress stays on this device, but it stops saving to your account."))return;store.set("otc.acct",null);ACCT_SIG="";settings();},
+  acctPw:async()=>{const a=acctMe(),m=$("acctMsg");if(!a)return;const o=prompt("Current password:");if(!o)return;const n=prompt("New password (at least 6 characters):");if(!n)return;if(n.length<6){m.textContent="Use at least 6 characters.";return;}
+    if(prompt("Type the new password again:")!==n){m.textContent="They didn't match.";return;}m.textContent="Working…";
+    try{const ok=await acctKey(a.u,o);if(ok!==a.k)throw new Error("current password is wrong");const nk=await acctKey(a.u,n),r=await fetch(acctUrl("pw"),{method:"POST",headers:{...acctHdr(a.u,ok),"x-acct-nk":nk}});if(!r.ok)throw await acctErr(r);
+      store.set("otc.acct",{u:a.u,k:nk,at:a.at});m.textContent="Password changed.";}catch(e){m.textContent=e.message;}}});
+// the prompt: once per page load, after login, after the security notice, only when the relay supports accounts
+{let done=false,busy=false;const t=setInterval(async()=>{if(done||busy){if(done)clearInterval(t);return;}
+  if(!SECSHOWN||$("secNote")||$("nameGate")||$("gateBlock")||typeof lbMe!=="function"||!lbMe()||(typeof gateAllowed==="function"&&!gateAllowed()))return;
+  if(acctMe()||!socOn()){done=true;return;}busy=true;let ok=false;try{ok=(await fetch(acctUrl("ping"),{cache:"no-store"})).ok;}catch(e){}busy=false;done=true;if(ok)acctOpen("new","prompt");},1000);}
 </script>
 
 </body>
