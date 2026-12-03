@@ -7,12 +7,26 @@
 <script>
 // device gate, first thing: if the saved device list says this device isn't allowed, hide the page before anything draws and show
 // the saved blocked-page picture (or a blank page). The full check later in the file builds the real blocked page and removes this.
-(function(){try{const L=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};const g=L("otc.gate");if(!g||typeof g.p!=="string")return;const s=JSON.parse(g.p);
-  if(!s||s.t!=="gate"||s.mode!=="list"||L("otc.devKey")||L("otc.dev"))return;const id=L("otc.pid");if((s.allow||[]).some(a=>a&&a[0]===id))return;
-  let img="",fit="contain";const c=L("otc.gateimg");if(c&&typeof c.p==="string"){try{const q=JSON.parse(c.p);if(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||"")){img=q.img;fit=q.fit==="cover"?"cover":"contain";}}catch(e){}}
-  const R=document.documentElement;R.classList.add("pregate");const st=document.createElement("style");st.id="gatePreCss";
-  st.textContent="html.pregate body{visibility:hidden!important}#gatePre{position:fixed;inset:0;z-index:2147483647;background:"+(img?"#000":"#fff")+"}#gatePre img{width:100%;height:100%;display:block;object-fit:"+fit+"}";
-  document.head.appendChild(st);const d=document.createElement("div");d.id="gatePre";if(img){const im=document.createElement("img");im.alt="";im.src=img;d.appendChild(im);}R.appendChild(d);}catch(e){}})();
+// A device with nothing saved yet (first visit) stays covered until the relay answers (at most 4s), so the game never flashes.
+(function(){try{const L=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};if(L("otc.devKey")||L("otc.dev"))return;
+  const R=document.documentElement,id=L("otc.pid"),J=t=>{try{return typeof t==="string"?JSON.parse(t):null;}catch(e){return null;}},
+    blocked=s=>!!(s&&s.t==="gate"&&s.mode==="list"&&!(s.allow||[]).some(a=>a&&a[0]===id)),
+    okImg=q=>!!(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||"")),
+    cover=(img,fit,bg)=>{if(document.getElementById("gateBlock"))return;R.classList.add("pregate");let st=document.getElementById("gatePreCss");if(!st){st=document.createElement("style");st.id="gatePreCss";document.head.appendChild(st);}
+      st.textContent="html.pregate body{visibility:hidden!important}#gatePre{position:fixed;inset:0;z-index:2147483647;background:"+(img?"#000":bg||"#fff")+"}#gatePre img{width:100%;height:100%;display:block;object-fit:"+(fit==="cover"?"cover":"contain")+"}";
+      let d=document.getElementById("gatePre");if(!d){d=document.createElement("div");d.id="gatePre";R.appendChild(d);}d.textContent="";if(img){const im=document.createElement("img");im.alt="";im.src=img;d.appendChild(im);}},
+    done=()=>{window.__gatePend=0;const d=document.getElementById("gatePre");if(d)d.remove();R.classList.remove("pregate");};
+  const g=L("otc.gate");
+  if(g&&typeof g.p==="string"){if(!blocked(J(g.p)))return;const c=L("otc.gateimg"),q=c&&J(c.p);cover(okImg(q)?q.img:"",q&&q.fit);return;}
+  // first visit: ask the relay before showing anything
+  let u=String(L("otc.relayUrl")||"").trim()||"https://cupidium-relay.jacob-liulele.workers.dev/";if(!/^https?:\/\//.test(u))u="https://"+u;u=u.replace(/\/+$/,"")+"/";
+  window.__gatePend=1;cover("","","#05030d");const t=setTimeout(done,4000);
+  fetch(u+"gate",{cache:"no-store"}).then(r=>r.json()).then(j=>{const s=j&&J(j.p);if(!blocked(s)){clearTimeout(t);return done();}
+    return fetch(u+"gateimg",{cache:"no-store"}).then(r=>r.json()).then(k=>{const q=k&&J(k.p);if(okImg(q)){window.__gimgRaw=k;cover(q.img,q.fit);}else cover("","");}).catch(()=>cover("","")).then(()=>{clearTimeout(t);window.__gatePend=0;
+      // the main gate check verifies the list and swaps this for the real blocked page; if it decides this device is fine, uncover
+      setTimeout(()=>{if(!document.getElementById("gateBlock")&&typeof gateAllowed==="function"&&gateAllowed())done();},8000);});
+  }).catch(()=>{clearTimeout(t);done();});
+}catch(e){}})();
 </script>
 </head>
 <body>
@@ -11809,7 +11823,7 @@ async function gateTake(m,save){if(!m||typeof m.p!=="string"||typeof m.sig!=="st
 async function gateFetch(){const u=gateUrl();if(!u)return;try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&j.p)await gateTake(j);
     else if(!j||!j.p){/* nothing saved on the relay yet */}}catch(e){}}
 const gatePreOff=()=>{const p=$("gatePre");if(p)p.remove();document.documentElement.classList.remove("pregate");};
-function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.remove();document.body.classList.remove("gated");gatePreOff();return;}
+function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.remove();document.body.classList.remove("gated");if(!window.__gatePend)gatePreOff();return;}
   if(el){gatePreOff();return;}document.body.classList.add("gated");const d=document.createElement("div");d.id="gateBlock";
   const now=new Date(),host=location.host||"this site",url=(location.origin&&location.origin!=="null"?location.origin:"")+location.pathname;
   d.innerHTML=`<div class="nx"><svg class="nxico" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f6368" d="M5 2h6v1H5zM4 3h1v4H4zM11 3h1v4h-1zM3 7h10v1H3zM3 8h1v6H3zM12 8h1v6h-1zM3 14h10v1H3zM7 9h2v3H7z"/></svg>
@@ -11820,7 +11834,7 @@ function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.re
     <button class="nxbtn" id="gbRe">Reload</button><p class="nxmsg" id="gbMsg"></p></div><div class="wfid">${esc(gateCode(LB.id))}</div>`;
   document.body.appendChild(d);
   // put the saved picture up straight away (it was checked when it was saved), so the plain page never shows first
-  try{const c=store.get("otc.gateimg",null);if(c&&typeof c.p==="string"){const q=JSON.parse(c.p);if(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||""))gimgPaint(q);}}catch(e){}
+  try{const c=store.get("otc.gateimg",null)||window.__gimgRaw;if(c&&typeof c.p==="string"){const q=JSON.parse(c.p);if(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||""))gimgPaint(q);}}catch(e){}
   gatePreOff();try{devPing(true);}catch(e){}
   $("gbRe").onclick=async()=>{$("gbMsg").textContent="";await gateFetch();if(!gateAllowed())location.reload();};}
 setTimeout(gateCheck,0);setTimeout(gateFetch,400);setInterval(gateFetch,5*60e3);
