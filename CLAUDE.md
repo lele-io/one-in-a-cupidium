@@ -14,7 +14,7 @@ Relay: separate repo `lele-io/cupidium-relay` (Cloudflare Worker `index.js` + Du
 - Don't add always-on relay streams or short polling (Durable Object awake time is limited); close streams when hidden/idle.
 
 ## Files
-`index.html` all code (CSS + 2 scripts) · `data/prompts.js` · `data/answers.js` answer banks · `data/words.js` Cuepon lists ·
+`index.html` all code (CSS + 2 scripts; a tiny device-gate script in `<head>` is not counted) · `data/prompts.js` · `data/answers.js` answer banks · `data/words.js` Cuepon lists ·
 `data/decks.js`, `art.js`, `maps.js` · `data/dsgeo.js` Daniel Simons geo prompts · `tools/check.js` · `tools/trmaps.js`, `tools/trsolve.js`.
 
 ## Answers

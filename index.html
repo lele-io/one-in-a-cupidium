@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One in a Cupidium</title>
+<script>
+// device gate, first thing: if the saved device list says this device isn't allowed, hide the page before anything draws and show
+// the saved blocked-page picture (or a blank page). The full check later in the file builds the real blocked page and removes this.
+(function(){try{const L=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};const g=L("otc.gate");if(!g||typeof g.p!=="string")return;const s=JSON.parse(g.p);
+  if(!s||s.t!=="gate"||s.mode!=="list"||L("otc.devKey")||L("otc.dev"))return;const id=L("otc.pid");if((s.allow||[]).some(a=>a&&a[0]===id))return;
+  let img="",fit="contain";const c=L("otc.gateimg");if(c&&typeof c.p==="string"){try{const q=JSON.parse(c.p);if(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||"")){img=q.img;fit=q.fit==="cover"?"cover":"contain";}}catch(e){}}
+  const R=document.documentElement;R.classList.add("pregate");const st=document.createElement("style");st.id="gatePreCss";
+  st.textContent="html.pregate body{visibility:hidden!important}#gatePre{position:fixed;inset:0;z-index:2147483647;background:"+(img?"#000":"#fff")+"}#gatePre img{width:100%;height:100%;display:block;object-fit:"+fit+"}";
+  document.head.appendChild(st);const d=document.createElement("div");d.id="gatePre";if(img){const im=document.createElement("img");im.alt="";im.src=img;d.appendChild(im);}R.appendChild(d);}catch(e){}})();
+</script>
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6054,7 +6064,6 @@ function hostConn(c){
   c.on("data",d=>{if(!N||!N.host||!d)return;
     if(d.t==="hello"){
       if(N.players.some(p=>p.id===c.peer))return;
-      if(N.kickN&&N.kickN.has(String(d.name||"").slice(0,16).toLowerCase())){try{c.send({t:"full",reason:"The host removed you from this party."});}catch(e){}setTimeout(()=>c.close(),500);return;}
       if(N.players.length>=(N.mode==="puffer"?10:MAX_PLAYERS)){try{c.send({t:"full",reason:"That room is full ("+MAX_PLAYERS+" players max)."});}catch(e){}setTimeout(()=>c.close(),500);return;}
       const base=String(d.name||"Player").slice(0,16);let nm=base,k=2;while(N.players.some(p=>p.name===nm))nm=base+" "+k++;
       const pl={id:c.peer,name:nm,score:0,conn:c};N.players.push(pl);c.send({t:"welcome",name:nm});if(N.started)lateJoin(c,pl);else pushLobby();
@@ -7882,7 +7891,7 @@ MGAMES.breaker={name:"CUPIDIUM BREAKER",w:180,h:240,blurb:"Brick breaker with mu
     if(m.balls.some(b=>b.stuck))mT(x,"CLICK / SPACE TO LAUNCH",90,160,"#e9d5ff",6);
     mFx(m,x,dt);mPops(m,x,dt);}};
 
-// ---------- 12. CUPIDIUM GOLF: Super Golf style 3D mini golf. Four themed courses of six holes, pull back to putt ----------
+// ---------- 12. CUPIDIUM GOLF: Super Golf style 3D mini golf. Four themed 18-hole courses, pull back to putt ----------
 // Map letters: . grass · s sand · i ice · w water/lava · o bumper post · x spinning bar · U D L R boost pads (push up/down/left/right on the map)
 // ^ ramp between the cells above and below it · > ramp between the cells left and right · # nothing (off the course)
 // h = heights per cell (0-3, each step is a wall the ball can't roll up; only ramps go up). Tee and cup are [column, row].
@@ -7922,6 +7931,59 @@ const GOLF_COURSES={
     {par:4,m:["........","#####...","........","...#####","........","......ww","......ww"],tee:[1,6],cup:[0,0],x:[[3,2]]}]};
 // the last lava hole's spinner sits on an open cell (listed in x so the row stays readable)
 GOLF_COURSES.lava[5].m=GOLF_COURSES.lava[5].m.map((r,z)=>z===2?r.slice(0,3)+"x"+r.slice(4):r);
+// holes 7-18 of each course (18 a course, like a real round)
+GOLF_COURSES.meadow.push(
+    {par:4,m:["......##","#####.##","##......","##.#####","##......","#######.","#######."],tee:[7,6],cup:[0,0]},
+    {par:3,m:[".....",".....","ww.ww","ww.ww",".....","..o..","....."],tee:[2,6],cup:[2,0]},
+    {par:3,m:[".....","^^^^^",".....",".o...","^^^^^",".....","....."],h:["22222","11111","11111","11111","00000","00000","00000"],tee:[2,6],cup:[2,0]},
+    {par:3,m:["..#..",".....","..U..","..U..","#.U.#","#...#","#...#"],tee:[2,6],cup:[1,0]},
+    {par:4,m:[".......","...x...",".......","ss...ss",".......","...x...","......."],tee:[3,6],cup:[3,0]},
+    {par:3,m:["wwwwwww","ww...ww","ww...ww","www.www","www.www","w.....w","w.....w"],tee:[3,6],cup:[3,1]},
+    {par:4,m:["#####...","#####...","........","........","...#####","...#####","...#####"],h:["00000000","00000000","11111111","11111111","11100000","11100000","11100000"],tee:[1,6],cup:[6,0]},
+    {par:3,m:[".....",".sss.",".s.s.",".sss.",".....","..o..","....."],tee:[2,6],cup:[2,2]},
+    {par:5,m:["........",".######.",".#....#.",".#.##.#.",".#.##...",".#######","..######"],tee:[0,6],cup:[3,2]},
+    {par:3,m:[".......",".o.o.o.",".......","..o.o..",".......",".o.o.o.","......."],tee:[3,6],cup:[3,0]},
+    {par:3,m:["..#....","..#....","..#....","..>....","..#..o.","..#....","..#...."],h:["1100000","1100000","1100000","1100000","1100000","1100000","1100000"],tee:[5,6],cup:[0,0]},
+    {par:4,m:[".o...o.",".......","^^^^^^^","w.....w","w..x..w","w.....w","^^^^^^^",".......","......."],h:["2222222","2222222","1111111","1111111","1111111","1111111","0000000","0000000","0000000"],tee:[3,8],cup:[3,0]});
+GOLF_COURSES.desert.push(
+    {par:3,m:[".....","sss..",".....","..sss",".....","sss..","....."],tee:[2,6],cup:[4,0]},
+    {par:3,m:["......","......","LLLL..","......","..RRRR","......","......"],tee:[0,6],cup:[5,0]},
+    {par:4,m:["....####","....####","..s.####","........","####....","####.s..","####...."],tee:[6,6],cup:[1,0]},
+    {par:3,m:[".....",".www.",".www.",".....","s...s","....."],tee:[2,5],cup:[2,0]},
+    {par:3,m:[".....",".....","#^^^#","..s..",".....","....."],h:["11111","11111","00000","00000","00000","00000"],tee:[2,5],cup:[2,0]},
+    {par:4,m:["...ss","..sss","..sss","ss...","ss...","sss..","....."],tee:[4,6],cup:[0,0]},
+    {par:3,m:[".....","..U..",".....","o.U.o",".....","..U..","....."],tee:[2,6],cup:[2,0]},
+    {par:5,m:[".......","######.",".......",".######",".......","######.","......."],tee:[0,6],cup:[0,0]},
+    {par:3,m:[".......",".......","...o...",".......","##...##","##...##"],h:["0000000","0000000","0000000","0000000","0011100","0011100"],tee:[3,5],cup:[3,0]},
+    {par:3,m:["#...#",".....","ssxss",".....","#...#","#...#"],tee:[2,5],cup:[2,0]},
+    {par:3,m:["....#..","....#..","....#..",".o..>..","....#..","....#.."],h:["0000011","0000011","0000011","0000011","0000011","0000011"],tee:[1,5],cup:[6,0]},
+    {par:5,m:["........",".ssss...","......U.","####..U.","........","...ww...","........",".....###",".....###"],tee:[1,8],cup:[1,0]});
+GOLF_COURSES.ice.push(
+    {par:3,m:["..i..","io.oi","iiiii","iiiii","iiiii",".....","....."],tee:[2,6],cup:[1,0]},
+    {par:3,m:[".....","wiiiw","wiiiw","wiiiw","wiiiw","....."],tee:[2,5],cup:[2,0]},
+    {par:4,m:["......","iiiiii","####ii","####ii","####ii","####.."],tee:[4,5],cup:[0,0]},
+    {par:3,m:[".....",".....","^^^^^","iiiii","^^^^^",".....","....."],h:["22222","22222","11111","11111","00000","00000","00000"],tee:[2,6],cup:[2,0]},
+    {par:3,m:["#...#","iixii","iiiii","iixii","#...#","#...#"],tee:[2,5],cup:[2,0]},
+    {par:4,m:["....###","iiii###","###iiii","###iiii","iiii###","....###"],tee:[1,5],cup:[1,0]},
+    {par:3,m:[".....",".....","ww.ww","iiiii","iiiii","....."],tee:[2,5],cup:[2,0]},
+    {par:3,m:[".....",".....","iiiii","iiiii","#...#","#...#"],h:["00000","00000","11111","11111","02220","02220"],tee:[2,5],cup:[2,0]},
+    {par:4,m:[".......","..LLL..","iiiiiii","..RRR..","iiiiiii","...o...","......."],tee:[3,6],cup:[3,0]},
+    {par:3,m:["wwwww","w...w","wwiww","wwiww","wwiww","....."],tee:[2,5],cup:[2,1]},
+    {par:3,m:["..#...","..#...","..>iii","..#...","..#...","..#..."],h:["110000","110000","110000","110000","110000","110000"],tee:[5,5],cup:[0,0]},
+    {par:5,m:["...o...",".......","^^^^^^^","iiiiiii","iiixiii","^^^^^^^","..www..",".......","......."],h:["2222222","2222222","1111111","1111111","1111111","0000000","0000000","0000000","0000000"],tee:[3,8],cup:[3,1]});
+GOLF_COURSES.lava.push(
+    {par:3,m:[".....","w...w","w.o.w","w...w","w...w","....."],tee:[2,5],cup:[2,0]},
+    {par:3,m:["..w..",".....","ww.ww","ww.ww","ww.ww",".....","....."],tee:[2,6],cup:[0,0]},
+    {par:4,m:[".......","w.wwwww",".......","wwwww.w",".......","w.wwwww","......."],tee:[3,6],cup:[6,0]},
+    {par:3,m:[".......","..x.x..",".......","ww...ww","......."],tee:[3,4],cup:[3,0]},
+    {par:3,m:[".....",".....","w^^^w","w...w","w...w","....."],h:["11111","11111","00000","00000","00000","00000"],tee:[2,5],cup:[2,0]},
+    {par:4,m:["......","......",".w####","..####","..####","..####","......"],tee:[5,6],cup:[5,0]},
+    {par:3,m:[".....",".....","wwUww","wwUww","wwUww",".....","....."],tee:[2,6],cup:[2,0]},
+    {par:3,m:[".....",".....","..o..",".....","#...#","#...#"],h:["00000","00000","00000","00000","01110","01110"],tee:[2,5],cup:[2,0]},
+    {par:4,m:[".......",".ww.ww.",".w...w.",".w...w.",".wwwww.",".......","......."],tee:[3,6],cup:[3,3]},
+    {par:3,m:[".....",".o.o.","w...w","..o..","w...w",".....","....."],tee:[2,6],cup:[2,0]},
+    {par:3,m:["w..#..","...#..","...>..","...#..","...#..","...#.."],h:["111000","111000","111000","111000","111000","111000"],tee:[4,5],cup:[1,0]},
+    {par:5,m:["...o...",".......","^^^^^^^","w.....w","ww.x.ww","w.....w","^^^^^^^",".......","..www..","......."],h:["2222222","2222222","1111111","1111111","1111111","1111111","0000000","0000000","0000000","0000000"],tee:[3,9],cup:[3,1]});
 // which cells the ball can reach the cup from (walls can't be rolled up; drops and ramps are fine; water/lava resets you)
 function golfReach(map,hm,cup){const H=map.length,ch=(x,z)=>{const r=map[z];if(!r||x<0||x>=r.length)return null;const c=r[x];return c==="#"?null:c;},
     fl=(x,z)=>ch(x,z)==null?null:(hm&&hm[z]?+hm[z][x]||0:0)*.4,
@@ -7944,6 +8006,7 @@ MGAMES.golf={persist:false,name:"CUPIDIUM GOLF",w:320,h:200,maxS:5,cfg:{course:"
     m.tee={x:Ho.tee[0]+.5,z:Ho.tee[1]+.5};m.cup={x:Ho.cup[0]+.5,z:Ho.cup[1]+.5};m.reach=golfReach(m.map,m.hh,Ho.cup).ok;
     m.obs=[];m.map.forEach((r,z)=>[...r].forEach((c,x)=>{if(c==="o")m.obs.push({k:"o",x:x+.5,z:z+.5});if(c==="x")m.obs.push({k:"x",x:x+.5,z:z+.5,dir:(x+z)%2?1:-1});}));
     m.b={x:m.tee.x,z:m.tee.z,vx:0,vz:0};m.prevB={x:m.b.x,z:m.b.z};m.cam={x:m.b.x,z:m.b.z,a:Math.atan2(m.cup.z-m.b.z,m.cup.x-m.b.x)};m.camT=null;m.ban=m.t;
+    m.zoom=Math.min(1.7,Math.max(1,Math.hypot(m.cup.x-m.tee.x,m.cup.z-m.tee.z)/5.5));  // long holes start pulled back so the flag is in view
     mgHud(`HOLE ${m.hi+1}/${L.length} · PAR ${m.par}`);},
   // ---- the course as numbers
   ch(m,x,z){const r=m.map[z];if(!r||x<0||x>=r.length)return null;const c=r[x];return c==="#"||c===undefined?null:c;},
@@ -8009,7 +8072,7 @@ MGAMES.golf={persist:false,name:"CUPIDIUM GOLF",w:320,h:200,maxS:5,cfg:{course:"
     if(t==="pointermove"&&m.drag){m.drag.x=x;m.drag.y=y;}},
   // ---- drawing: every face of the course projected through a chase camera and painted back to front
   draw(m,x,t){const W=this.w,H=this.h;if(!m.map)return;const T=GOLF_TH[m.course],c=m.cam,fx=Math.cos(c.a),fz=Math.sin(c.a),bh=(this.ground(m,c.x,c.z)||{h:0}).h,Z=m.zoom||1,D=3.5*Z,Hc=2.4*Z;
-    const cam=[c.x-fx*D,bh+Hc,c.z-fz*D],look=[c.x+fx*1.5,bh,c.z+fz*1.5];
+    const cam=[c.x-fx*D,bh+Hc,c.z-fz*D],LA=1.5+Math.max(0,Z-1)*4,look=[c.x+fx*LA,bh,c.z+fz*LA];
     const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l];},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const F=nrm(sub(look,cam)),Rt=nrm(cross(F,[0,1,0])),U=cross(Rt,F),foc=W*.95;
     const P=p=>{const d=sub(p,cam),zc=dot(d,F);if(zc<.08)return null;return[W/2+dot(d,Rt)/zc*foc,H/2-dot(d,U)/zc*foc,zc];};
@@ -9249,7 +9312,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
- {"v":"5.12","d":"Dec 2, 2026","t":"Class Fights and Super Golf","s":{"Arcade":["Ding Lao Shi is now a teacher vs student street fighter (VERSUS): punch, kick, sweep, throw paper hearts or chalk, block, and fill your meter for a SUPER. Win best of 3 and the next period is tougher. Play either side, or 2 players on one keyboard","New: Dr. Cho vs Owen, a science lab street fighter (beakers vs basketballs)","Cupidium Golf is now Super Golf style: four themed courses (Sunny Meadow, Dune Desert, Frosty Peaks, Lava Lair) with boost pads, bumpers, spinners, ice and lava. Pull back and let go to putt (the ball goes the way it would if you swung from that side), with a tall power bar. ◀ ▶ turn the camera, the wheel zooms, RESET puts you back on the tee","Merge: touching the red line starts a 5 second countdown on screen. Clear the line before it ends and the game goes on","Cupidium XC: new SHORTS menu with running shorts, split shorts, half tights, basketball shorts and jeans"],"Titles":["Lao Shi: score 1,000+ in Ding Lao Shi","Coach Stolla: run a sub-16 5K in Cupidium XC"],"Party":["OPEN PARTIES in the Party menu lists every public room with a JOIN button","Rooms can be PUBLIC or PRIVATE (private rooms never show in the list)","Hosts can KICK players from the room"],"Ultimate Chicken Horse":["Once someone places their item, everyone has 15 seconds left to place, with the countdown on screen"],"Answers":["IT'S REAL has no limit","Long answers are no longer turned down as \"a phrase\"","Seven Summits explains what they are, only counts the real ones, and is a Daniel Simons mode prompt now","Free Birds counts as a time travel movie","Malawi (ruled by Britain) and Eritrea (Red Sea) are rarer picks; Israel is a more common one"],"Developer":["The shared word bank lists the newest answers first","The blocked-device screen can be any picture you upload on the dev page"],"Bug fixes":["Heist: guards wait until you move and can't walk into (or see into) the start area, so you can't get caught the moment a level starts","Golf: the ball can't get stuck in a pit it can't climb out of","Daily Tower and the main game no longer accept the same answer with the prompt's word repeated (\"grape cookie cookie\")","Answers Wikipedia confirmed skipped the checks the AI answers get (Huntington's disease counted as bacterial); palindromes must really read the same backwards, and poopoop doesn't count","An answer accepted with IT'S REAL is cleared from the shared rejected list, so it isn't turned down again next time","Cupidium Academy True View only asks about sides you can see in the picture, and never shows two choices that are the same picture flipped or turned"]}},
+ {"v":"5.12","d":"Dec 2, 2026","t":"Class Fights and Super Golf","s":{"Arcade":["Ding Lao Shi is now a teacher vs student street fighter (VERSUS): punch, kick, sweep, throw paper hearts or chalk, block, and fill your meter for a SUPER. Win best of 3 and the next period is tougher. Play either side, or 2 players on one keyboard","New: Dr. Cho vs Owen, a science lab street fighter (beakers vs basketballs)","Cupidium Golf is now Super Golf style: four themed 18-hole courses (Sunny Meadow, Dune Desert, Frosty Peaks, Lava Lair) with boost pads, bumpers, spinners, ice and lava. Pull back and let go to putt (the ball goes the way it would if you swung from that side), with a tall power bar. ◀ ▶ turn the camera, the wheel zooms, RESET puts you back on the tee","Merge: touching the red line starts a 5 second countdown on screen. Clear the line before it ends and the game goes on","Cupidium XC: new SHORTS menu with running shorts, split shorts, half tights, basketball shorts and jeans"],"Titles":["Lao Shi: score 1,000+ in Ding Lao Shi","Coach Stolla: run a sub-16 5K in Cupidium XC"],"Party":["OPEN PARTIES in the Party menu lists every public room with a JOIN button","Rooms can be PUBLIC or PRIVATE (private rooms never show in the list)","Hosts can KICK players from the room (they can join again later)"],"Ultimate Chicken Horse":["Once someone places their item, everyone has 15 seconds left to place, with the countdown on screen"],"Answers":["IT'S REAL has no limit","Long answers are no longer turned down as \"a phrase\"","Seven Summits explains what they are, only counts the real ones, and is a Daniel Simons mode prompt now","Free Birds counts as a time travel movie","Malawi (ruled by Britain) and Eritrea (Red Sea) are rarer picks; Israel is a more common one"],"Developer":["The shared word bank lists the newest answers first","The blocked-device screen can be any picture you upload on the dev page"],"Bug fixes":["Heist: guards wait until you move and can't walk into (or see into) the start area, so you can't get caught the moment a level starts","Devices that aren't allowed go straight to the blocked page (or picture) without the game flashing first","Golf: the ball can't get stuck in a pit it can't climb out of","Daily Tower and the main game no longer accept the same answer with the prompt's word repeated (\"grape cookie cookie\")","Answers Wikipedia confirmed skipped the checks the AI answers get (Huntington's disease counted as bacterial); palindromes must really read the same backwards, and poopoop doesn't count","An answer accepted with IT'S REAL is cleared from the shared rejected list, so it isn't turned down again next time","Cupidium Academy True View only asks about sides you can see in the picture, and never shows two choices that are the same picture flipped or turned"]}},
   {"v":"5.11","d":"Dec 1, 2026","s":{"Accounts":["After you log in you're asked to make an account with a password. It saves all your progress (current and past) so you can log in on any device or link and get it back","LOG IN is also on the username screen, and ACCOUNT in Settings shows your save, changes your password or logs out"],"Security":["A security notice appears after you log in. Scroll to the bottom and tick the box to close it. Once you've read it, it stays hidden (it's saved with your account too)","The red SECURITY NOTICE button on the home screen opens it again, and DISMISS hides the button. Settings can read it again or bring the button back"]}},
  {"v":"5.10","d":"Nov 30, 2026","s":{"Chat":["Public chat looks more like Discord: messages split by day (Today, Yesterday, then the date), a small gap after a long quiet stretch, and back-to-back messages from the same person grouped under one name","Reply to any message with ↩ (tap the quote to jump to the original) and delete your own with 🗑","The developer can delete any public message"],"Arcade":["Ding Lao Shi moved to MORE"]}},
  {"v":"5.9","d":"Nov 30, 2026","s":{"Party":["Aces Parties is bigger and shows on the home screen the whole 2:20 to 2:40 window, even with no parties open, with a CREATE ONE button","Your room's join code shows in the party chat corner (and on its CHAT button when it's hidden)"],"Chat":["Public chat works everywhere, even mid-game in Chicken Horse (top left, clear of your score) and the arcade"],"Bug fixes":["The JOIN button on Aces Parties works again"]}},
@@ -11745,8 +11808,9 @@ async function gateTake(m,save){if(!m||typeof m.p!=="string"||typeof m.sig!=="st
   if(q.t!=="gate")return false;if(GATE&&GATE.s.at>q.at)return false;GATE={p:m.p,sig:m.sig,s:q};if(save!==false)store.set("otc.gate",{p:m.p,sig:m.sig});gateCheck();return true;}
 async function gateFetch(){const u=gateUrl();if(!u)return;try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&j.p)await gateTake(j);
     else if(!j||!j.p){/* nothing saved on the relay yet */}}catch(e){}}
-function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.remove();document.body.classList.remove("gated");return;}
-  if(el)return;document.body.classList.add("gated");const d=document.createElement("div");d.id="gateBlock";
+const gatePreOff=()=>{const p=$("gatePre");if(p)p.remove();document.documentElement.classList.remove("pregate");};
+function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.remove();document.body.classList.remove("gated");gatePreOff();return;}
+  if(el){gatePreOff();return;}document.body.classList.add("gated");const d=document.createElement("div");d.id="gateBlock";
   const now=new Date(),host=location.host||"this site",url=(location.origin&&location.origin!=="null"?location.origin:"")+location.pathname;
   d.innerHTML=`<div class="nx"><svg class="nxico" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5f6368" d="M5 2h6v1H5zM4 3h1v4H4zM11 3h1v4h-1zM3 7h10v1H3zM3 8h1v6H3zM12 8h1v6h-1zM3 14h10v1H3zM7 9h2v3H7z"/></svg>
     <h1>This page isn\u2019t available</h1>
@@ -11754,7 +11818,10 @@ function gateCheck(){const ok=gateAllowed(),el=$("gateBlock");if(ok){if(el)el.re
     <p>If you should have access, ask the site owner to add your device.</p>
     <p class="nxcode">DEVICE_NOT_APPROVED</p>
     <button class="nxbtn" id="gbRe">Reload</button><p class="nxmsg" id="gbMsg"></p></div><div class="wfid">${esc(gateCode(LB.id))}</div>`;
-  document.body.appendChild(d);try{devPing(true);}catch(e){}
+  document.body.appendChild(d);
+  // put the saved picture up straight away (it was checked when it was saved), so the plain page never shows first
+  try{const c=store.get("otc.gateimg",null);if(c&&typeof c.p==="string"){const q=JSON.parse(c.p);if(q&&q.t==="gateimg"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(q.img||""))gimgPaint(q);}}catch(e){}
+  gatePreOff();try{devPing(true);}catch(e){}
   $("gbRe").onclick=async()=>{$("gbMsg").textContent="";await gateFetch();if(!gateAllowed())location.reload();};}
 setTimeout(gateCheck,0);setTimeout(gateFetch,400);setInterval(gateFetch,5*60e3);
 addEventListener("hashchange",()=>{gateCheck();if(location.hash==="#dev"&&!gateAllowed())gateDevAsk();});
@@ -12300,7 +12367,7 @@ Object.assign(ACT,{gimgFit:b=>{GIMG.fit=b.dataset.v;document.querySelectorAll('[
   gimgView:()=>{const im=GIMG.draft||(GIMG.cur&&GIMG.cur.img);if(!im){toast("Pick a picture first");return;}const v=document.createElement("div");v.id="gimgView";v.innerHTML=`<img alt="" src="${im}" style="object-fit:${GIMG.fit}">`;v.onclick=()=>v.remove();document.body.appendChild(v);}});
 // ===== Dec 2: PARTY LIST. Party → OPEN PARTIES lists every public room (what's being played, who's in it) with a JOIN button.
 // Hosts choose PUBLIC or PRIVATE (in the Party menu and the room); private rooms are never listed. The list refreshes every 30s
-// only while the Party menu is open and the tab is visible. Hosts can KICK players from the room (they can't rejoin that room).
+// only while the Party menu is open and the tab is visible. Hosts can KICK players from the room (they can join again).
 const PL={t:0,list:{}};
 async function plFetch(){const el=$("plList");if(!el||document.hidden)return;PL.t=Date.now();
   try{const r=await fetch(`${SOC_RELAY}${ACES_TOPIC}/json?poll=1&since=3m`);if(r.ok){const txt=await r.text();
@@ -12318,7 +12385,7 @@ Object.assign(ACT,{plRefresh:()=>plFetch(),
   partyPub:b=>{const on=b.dataset.v==="1";if(typeof N!=="undefined"&&N&&N.host&&N.code){const was=N.pub!==false;N.pub=on;if(was&&!on&&ACES.at){acesPost({c:N.code,x:1});ACES.at=0;ACES.last="";}lobby();return;}
     store.set("otc.partyPub",on);document.querySelectorAll('[data-act="partyPub"]').forEach(x=>x.classList.toggle("on",(x.dataset.v==="1")===on));const h=$("pubHint");if(h)h.textContent=on?"Public: your room shows up in OPEN PARTIES and anyone can join.":"Private: only people with the code can join.";},
   kick:b=>{if(typeof N==="undefined"||!N||!N.host)return;const nm=b.dataset.n,p=N.players.find(x=>x.name===nm&&x.id!=="me");if(!p||!confirm(`Kick ${nm} from the party?`))return;
-    (N.kickN=N.kickN||new Set()).add(String(nm).replace(/ \d+$/,"").toLowerCase());try{p.conn&&p.conn.send({t:"kicked"});}catch(e){}
+    try{p.conn&&p.conn.send({t:"kicked"});}catch(e){}
     N.players=N.players.filter(x=>x!==p);setTimeout(()=>{try{p.conn&&p.conn.close&&p.conn.close();}catch(e){}},500);
     try{broadcast({t:"left",name:nm,names:names()});}catch(e){}toast(esc(nm)+" was kicked");if(N.started){pushBoard();checkDone();}else pushLobby();}});
 </script>
