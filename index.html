@@ -1082,6 +1082,7 @@ body:has(#trCv) #socBtn,body:has(#mg) #socBtn{z-index:85;padding:6px 9px;opacity
 .devpr .num{text-align:right;font-variant-numeric:tabular-nums}
 .devpr code{font-size:10px;opacity:.55}
 @media (max-width:560px){.devpr{grid-template-columns:22px 1fr 44px 74px}.devpr .c5,.devpr .c6{display:none}}
+/* daily bounty how-it-works */ .bhow{margin:10px auto 0;max-width:520px;text-align:left;font-size:13px} .bhow summary{cursor:pointer;text-align:center;color:var(--muted);font-size:12px} .bhow ul{margin:8px 0 0;padding-left:18px;line-height:1.45} .bhow li{margin:3px 0}
 /* daily tower */
 .twtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:12px;align-items:start}
 @media (max-width:760px){.twtop{grid-template-columns:1fr}}
@@ -9326,6 +9327,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.13","d":"Dec 4, 2026","s":{"Dailies":["Daily Bounty now explains how it works (tap \"How the Daily Bounty works\" on the bounty board or after your Daily): only rare answers score, #1 at midnight wins the chips, paid out the next day","Daily Tower has a prize: the tallest tower at midnight wins 🪙 1,500 casino chips, paid out the next day (ties all win)"],"Ultimate Chicken Horse":["Reverse Fans show up in the party box a tiny bit less often"]}},
  {"v":"5.12","d":"Dec 2, 2026","t":"Class Fights and Super Golf","s":{"Arcade":["Ding Lao Shi is now a teacher vs student street fighter (VERSUS): punch, kick, sweep, throw paper hearts or chalk, block, and fill your meter for a SUPER. Win best of 3 and the next period is tougher. Play either side, or 2 players on one keyboard","New: Dr. Cho vs Owen, a science lab street fighter (beakers vs basketballs)","Cupidium Golf is now Super Golf style: four themed 18-hole courses (Sunny Meadow, Dune Desert, Frosty Peaks, Lava Lair) with boost pads, bumpers, spinners, ice and lava. Pull back and let go to putt (the ball goes the way it would if you swung from that side), with a tall power bar. ◀ ▶ turn the camera, the wheel zooms, RESET puts you back on the tee","Merge: touching the red line starts a 5 second countdown on screen. Clear the line before it ends and the game goes on","Cupidium XC: new SHORTS menu with running shorts, split shorts, half tights, basketball shorts and jeans"],"Titles":["Lao Shi: score 1,000+ in Ding Lao Shi","Coach Stolla: run a sub-16 5K in Cupidium XC"],"Party":["OPEN PARTIES in the Party menu lists every public room with a JOIN button","Rooms can be PUBLIC or PRIVATE (private rooms never show in the list)","Hosts can KICK players from the room (they can join again later)"],"Ultimate Chicken Horse":["Once someone places their item, everyone has 15 seconds left to place, with the countdown on screen"],"Answers":["IT'S REAL has no limit","Long answers are no longer turned down as \"a phrase\"","Seven Summits explains what they are, only counts the real ones, and is a Daniel Simons mode prompt now","Free Birds counts as a time travel movie","Malawi (ruled by Britain) and Eritrea (Red Sea) are rarer picks; Israel is a more common one"],"Developer":["The shared word bank lists the newest answers first","The blocked-device screen can be any picture you upload on the dev page"],"Bug fixes":["Heist: guards wait until you move and can't walk into (or see into) the start area, so you can't get caught the moment a level starts","Devices that aren't allowed go straight to the blocked page (or picture) without the game flashing first","Golf: the ball can't get stuck in a pit it can't climb out of","Daily Tower and the main game no longer accept the same answer with the prompt's word repeated (\"grape cookie cookie\")","Answers Wikipedia confirmed skipped the checks the AI answers get (Huntington's disease counted as bacterial); palindromes must really read the same backwards, and poopoop doesn't count","An answer accepted with IT'S REAL is cleared from the shared rejected list, so it isn't turned down again next time","Cupidium Academy True View only asks about sides you can see in the picture, and never shows two choices that are the same picture flipped or turned"]}},
   {"v":"5.11","d":"Dec 1, 2026","s":{"Accounts":["After you log in you're asked to make an account with a password. It saves all your progress (current and past) so you can log in on any device or link and get it back","LOG IN is also on the username screen, and ACCOUNT in Settings shows your save, changes your password or logs out"],"Security":["A security notice appears after you log in. Scroll to the bottom and tick the box to close it. Once you've read it, it stays hidden (it's saved with your account too)","The red SECURITY NOTICE button on the home screen opens it again, and DISMISS hides the button. Settings can read it again or bring the button back"]}},
  {"v":"5.10","d":"Nov 30, 2026","s":{"Chat":["Public chat looks more like Discord: messages split by day (Today, Yesterday, then the date), a small gap after a long quiet stretch, and back-to-back messages from the same person grouped under one name","Reply to any message with ↩ (tap the quote to jump to the original) and delete your own with 🗑","The developer can delete any public message"],"Arcade":["Ding Lao Shi moved to MORE"]}},
@@ -10003,7 +10005,7 @@ function liveShare(key,s,on){liveIn(key,LB.id,s,on);if(typeof lbOn==="function"&
   rows.forEach((r,i)=>{const li=lis[i];if(!li)return;const bEl=li.querySelector("b");if(bEl)bEl.outerHTML=`<button class="lbn" data-act="lbCard" data-i="${esc(r.i)}" data-n="${esc(r.n)}">${flName(r.n,flFor(r.i))}</button>`;
     const lv=LIVE[key]&&LIVE[key][r.i];if(lv&&lv[0]>r.s)li.querySelector(".sc").insertAdjacentHTML("beforebegin",`<span class="lblive" title="run in progress">⏳ ${lv[0].toLocaleString()} now</span>`);});
   if(/^(endless|rendless)(Geo)?$/.test(key)&&rows.some(r=>LIVE[key]&&LIVE[key][r.i]&&LIVE[key][r.i][0]>r.s))box.querySelector(".card").insertAdjacentHTML("beforeend",`<p class="hint">⏳ = run still going and beating their best (score when they last exited)</p>`);
-  if(LBV.k==="bounty")box.querySelector(".card").insertAdjacentHTML("beforeend",`<p class="hint">💰 Whoever finds the rarest answers in today's Daily wins 🪙 ${BOUNTY_POT.toLocaleString()} casino chips (paid out tomorrow). One in a Cupidium answers count most.</p>`);};}
+  if(!LBV.grid&&(LBV.k==="bounty"||LBV.k==="dsBounty"))box.querySelector(".card").insertAdjacentHTML("beforeend",bountyHow());};}
 // incoming board messages: flair + live
 // sseOpen hands back a plain object whose onmessage gets set later, so tack extra listeners onto that setter
 function sseTap(es,extra){let fn=null;try{Object.defineProperty(es,"onmessage",{configurable:true,get(){return fn?(ev=>{try{fn(ev);}finally{try{extra(ev);}catch(e){}}}):(ev=>{try{extra(ev);}catch(e){}});},set(v){fn=v;}});}catch(e){}return es;}
@@ -10021,6 +10023,13 @@ setTimeout(()=>{try{flShare();}catch(e){}},12000);setInterval(()=>{try{if(Object
 // ---- Daily bounty: rarest answers in today's Daily win a chip pot (paid the next day) ----
 const BOUNTY_POT=2000;
 LB_NAMES.bounty="💰 Daily Bounty (today)";LB_NAMES.dsBounty="💰 DS Daily Bounty (today)";LB_NAMES.dsSeason="🏅 DS Weekly Season";
+// plain-language "how it works" box (bounty board + Daily results)
+const bountyHow=()=>`<details class="bhow"><summary>💰 How the Daily Bounty works</summary><ul>
+  <li>Play today's Daily (the regular one, not Geo). Your answers are added up into a bounty score when you finish.</li>
+  <li>Only rarity counts: each ${esc(TIERS[4].name)} answer is worth 1000, ${esc(TIERS[3].name)} 100, ${esc(TIERS[2].name)} 10, ${esc(TIERS[1].name)} 1. ${esc(TIERS[0].name)} answers are worth 0, so one super-rare answer beats a pile of easy ones.</li>
+  <li>At midnight (Eastern) whoever is #1 on the bounty board wins 🪙 ${BOUNTY_POT.toLocaleString()} casino chips. Ties for #1 all win.</li>
+  <li>The prize is paid tomorrow: just open the game and it lands in your chips automatically.</li>
+  <li>Daniel Simons Mode has its own Daily Bounty with the same rules.</li></ul></details>`;
 const bountyScore=log=>(log||[]).reduce((a,r)=>a+(r.tier>=4?1000:r.tier===3?100:r.tier===2?10:r.tier===1?1:0),0);
 function bountyClaim(B="bounty"){if(B==="bounty")setTimeout(()=>bountyClaim("dsBounty"),4000);const PK=B==="bounty"?"otc.bountyPaid":"otc.dsBountyPaid";try{const y=etKey(Date.parse(today()+"T12:00:00Z")-864e5),key=B+":"+y,rows=LB.b[key]||[];
   for(const k in LB.b)if(k.startsWith(B+":")&&k<B+":"+etKey(Date.parse(today()+"T12:00:00Z")-4*864e5))delete LB.b[k];
@@ -10029,7 +10038,7 @@ function bountyClaim(B="bounty"){if(B==="bounty")setTimeout(()=>bountyClaim("dsB
 setTimeout(()=>bountyClaim(),25000);setInterval(()=>bountyClaim(),10*60e3);
 {const _se=soloEnd;soloEnd=function(){try{if(S&&S.mode==="daily"&&!S.geo)lbSubmit("bounty",bountyScore(S.log));}catch(e){}return _se();};}
 {const _sr2=soloResults;soloResults=function(data,mode){_sr2(data,mode);try{if(mode==="daily"&&data&&!data.geo&&!data.kind){const lb=$("lbBox");if(lb){const key="bounty:"+today(),rows=LB.b[key]||[],me=rows.findIndex(r=>r.i===LB.id);
-  lb.insertAdjacentHTML("afterend",`<div class="glass card center"><div class="lbl">💰 DAILY BOUNTY</div><p>Rarest answers today win <b>🪙 ${BOUNTY_POT.toLocaleString()}</b> casino chips, paid out tomorrow.${me>=0?` You're <b>#${me+1}</b> right now.`:""}</p><button class="pbtn sm" data-act="leaderboards" data-back="home" data-k="bounty">SEE BOUNTY BOARD</button></div>`);}}}catch(e){}};}
+  lb.insertAdjacentHTML("afterend",`<div class="glass card center"><div class="lbl">💰 DAILY BOUNTY</div><p>Rarest answers today win <b>🪙 ${BOUNTY_POT.toLocaleString()}</b> casino chips, paid out tomorrow.${me>=0?` You're <b>#${me+1}</b> right now.`:""}</p>${bountyHow()}<button class="pbtn sm" data-act="leaderboards" data-back="home" data-k="bounty">SEE BOUNTY BOARD</button></div>`);}}}catch(e){}};}
 
 // ---- live endless: when you exit a run, the board shows where you're at ----
 const liveKey=()=>S&&(S.mode==="endless"||S.mode==="rendless")?S.mode+(S.geo?"Geo":""):null;
@@ -11111,7 +11120,7 @@ const TR_NEEDS_BASE={spikes:1,honey:1,ice:1};
 // rot: 4 = turns 4 ways (right, down, left, up), 2 = flips left/right
 const TR_ROT={plank:4,stairs:4,cannon:4,xbow:4,flame:4,freeze:4,fan:4,rfan:4,spikes:4,turret:0,sentry:4,conveyor:4,boost:4,truss:4,mplat:4,trapdoor:4,saw:0};
 const trDir=r=>[[1,0],[0,1],[-1,0],[0,-1]][((r||0)%4+4)%4];
-const TR_BOX_W={block:4,plank:4,stairs:3,truss:2,slime:3,ice:2,spring:3,conveyor:2,fan:2,rfan:2,mplat:3,fplat:3,trapdoor:2,mbox:2,portal:2,peel:2,
+const TR_BOX_W={block:4,plank:4,stairs:3,truss:2,slime:3,ice:2,spring:3,conveyor:2,fan:2,rfan:1.9,mplat:3,fplat:3,trapdoor:2,mbox:2,portal:2,peel:2,
  spikes:3,saw:3,spinner:2,cane:2,axe:2,swing:2,angry:2,cannon:2,turret:1,sentry:2,xbow:1,freeze:2,flame:1,hole:1,wire:1,honey:1,boost:1,coin:2,bomb:2,dynamite:1,nuke:1};
 const TR_SOLID={block:2,plank:2,stairs:2,xbow:2,cannon:2,flame:2,turret:2,sentry:2,freeze:2,ice:3,spring:4,honey:7,fan:8,rfan:8,slime:11,truss:20};
 const TR_HINT={block:"something to stand on",plank:"a long platform",stairs:"three steps up",truss:"solid; hold jump against it to climb",slime:"super bouncy",ice:"slippery! goes on top of a block",
@@ -11545,7 +11554,7 @@ function trApplyPlace(st,it){const D=TR_ITEMS[it.ty],bl=D.blast;if(bl){st.items=
       st.cor=[...cor.values()];}
     return;}
   st.items.push(it);}
-function trBox(n,st){const pool=[];for(const k in TR_BOX_W)for(let i=0;i<TR_BOX_W[k];i++)pool.push(k);const out=[];for(let i=0;i<n;i++){let k;do{k=pool[Math.floor(Math.random()*pool.length)];}while(out.includes(k)&&Math.random()<.8);out.push(k);}
+function trBox(n,st){const pool=[];for(const k in TR_BOX_W)for(let i=0;i<Math.round(TR_BOX_W[k]*10);i++)pool.push(k);const out=[];for(let i=0;i<n;i++){let k;do{k=pool[Math.floor(Math.random()*pool.length)];}while(out.includes(k)&&Math.random()<.8);out.push(k);}
   // really rare: the Cupidium Nuke (about 1 box in 40)
   if(Math.random()<.025)out[Math.floor(Math.random()*n)]="cnuke";
   // at least one bomb, dynamite or nuke every 2 rounds
@@ -11984,6 +11993,12 @@ function twPrompt(d){d=d||today();if(twPrompt.c&&twPrompt.c[0]===d)return twProm
     return !TW_VAGUE.test(p.q)&&cnt(p)<=2000;});if(!pool.length)return -1;
   let best=-1,bh=Infinity;for(const i of pool){const h=hash32("tower|"+d+"|"+PROMPTS[i].q)>>>0;if(h<bh){bh=h;best=i;}}twPrompt.c=[d,best];return best;}
 const twKey=d=>"otc.tower."+(d||today());
+// tallest tower of the day wins a chip pot, paid the next day (same way as the Daily Bounty)
+const TOWER_POT=1500;
+function towerClaim(){try{const y=etKey(Date.parse(today()+"T12:00:00Z")-864e5),rows=LB.b["tower:"+y]||[];
+  if(!rows.length||store.get("otc.towerPaid","")===y)return;const top=Math.max(...rows.map(r=>+r.s||0));if(top<=0)return;
+  if(rows.some(r=>r.i===LB.id&&+r.s===top)){store.set("otc.towerPaid",y);casSet(casChips()+TOWER_POT);sfx.ok(5);burst(80);toast(`🏗 Your tower was the tallest yesterday! +🪙 ${TOWER_POT.toLocaleString()} casino chips`);}}catch(e){}}
+setTimeout(towerClaim,30000);setInterval(towerClaim,10*60e3);
 function twMine(){const t=store.get(twKey(),null);return t&&Array.isArray(t.list)?t:{list:[],h:0};}
 let TWO=store.get("otc.towers",{});// others' block lists: {day:{id:"01234…"}}
 function twIn(day,i,b){if(typeof day!=="string"||typeof i!=="string"||typeof b!=="string"||!/^[0-4]{0,300}$/.test(b))return false;const D=TWO[day]=TWO[day]||{};if(D[i]===b)return false;D[i]=b;
@@ -12001,7 +12016,8 @@ function tower(){const pi=twPrompt(),p=PROMPTS[pi];if(!p)return toast("No tower 
       <div class="twin"><input id="twIn" maxlength="60" placeholder="type an answer…" autocomplete="off"><button class="pbtn c m-mint" data-act="twAdd">STACK</button></div>
       <div class="twfb" id="twFb"></div>
       <div class="twkey">${TW_H.map((h,i)=>`<span><i style="--c:${TIERS[i].c}"></i>${esc(TIERS[i].name)} +${h} m</span>`).join("")}</div>
-      <p class="hint" style="margin:8px 0 0">Add as many answers as you can, any time today. Each new answer adds a block, and rarer answers make taller blocks. Wrong answers cost nothing. New prompt at midnight (Eastern).</p></div>
+      <p class="hint" style="margin:8px 0 0">Add as many answers as you can, any time today. Each new answer adds a block, and rarer answers make taller blocks. Wrong answers cost nothing. New prompt at midnight (Eastern).</p>
+      <p class="hint" style="margin:6px 0 0">🏆 Tallest tower at midnight wins <b>🪙 ${TOWER_POT.toLocaleString()}</b> casino chips, paid out tomorrow (ties all win).</p></div>
       <div class="glass card"><span class="lbl">YOUR TOWER · <b id="twMyH">${t.h}</b> m · <span id="twMyN">${t.list.length}</span> answers</span><div class="twans" id="twAns"></div></div></div>
     <div class="glass card twboard"><span class="lbl">EVERYONE'S TOWERS TODAY</span><div class="twstage" id="twStage"></div>${lbOn()?"":`<p class="hint">This version can't reach the shared boards, so only your tower shows.</p>`}</div>`,{cls:"menu wide"});
   // Enter = stack it (or YES to "did you mean…?" when the box is empty); Esc = NO
@@ -12402,6 +12418,8 @@ Object.assign(ACT,{plRefresh:()=>plFetch(),
     try{p.conn&&p.conn.send({t:"kicked"});}catch(e){}
     N.players=N.players.filter(x=>x!==p);setTimeout(()=>{try{p.conn&&p.conn.close&&p.conn.close();}catch(e){}},500);
     try{broadcast({t:"left",name:nm,names:names()});}catch(e){}toast(esc(nm)+" was kicked");if(N.started){pushBoard();checkDone();}else pushLobby();}});
+// Bounty & Season leaderboard tab: one "how the Daily Bounty works" card under the boards
+{const _lbx=leaderboards;leaderboards=function(...a){const r=_lbx.apply(this,a);try{const g=$("lbGrid");if(g&&LBV.grid&&LBV.grid.includes("bounty"))g.insertAdjacentHTML("afterend",`<div class="glass card center" style="width:fit-content;max-width:100%;margin-inline:auto">${bountyHow()}</div>`);}catch(e){}return r;};}
 </script>
 
 </body>
