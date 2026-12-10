@@ -1239,6 +1239,8 @@ button.lbn .flb{flex:0 0 auto;margin-right:2px}button.lbn .flt{flex:0 1 auto;ove
 #panel>.inner.wide{width:min(980px,100%)}
 #panel>.inner:has(#mgwrap){width:min(700px,100%)}
 .landing{max-width:640px;margin-inline:auto;gap:10px}.landing>*{flex-basis:calc(50% - 5px)}
+/* Academy hidden: Chicken Horse sits alone, centred, with PARTY under it */
+.landing.noacad .lcard.trl{margin-inline:calc(25% - 2.5px)}
 .lcard{padding:14px 14px!important;gap:6px!important}.lcard:has(.devtag){padding-top:26px!important}.lcard b{line-height:1.25}.lcard span{line-height:1.35}
 .glass.card{padding:10px 14px}.modegrid,.xdailies{gap:10px}
 .modegrp>*,.modesub>*{flex:0 1 calc(50% - 5px)!important;min-width:0!important}.modegrp .mbtn.on{outline:3px solid var(--hl,#fde68a);outline-offset:2px}
@@ -5782,7 +5784,7 @@ function scoreRapid(names,ans){
     return{name,display:list.length?`${list.length} found`:"—",tier:best,pts,items:items.sort((a,b)=>b[1]-a[1]).slice(0,12),n:list.length};});
 }
 const roundsLabel=n=>n?String(n):"∞";
-const modeSeg=(cur,act,puf)=>`<div class="seg">${[["classic","CLASSIC"],["rapid","RAPID FIRE"]].concat(puf?[["puffer","🐡 PUFFER PARTY"],["brain","CUPIDIUM ACADEMY"],["trap","ULTIMATE CHICKEN HORSE"]]:[]).map(([v,l])=>`<button class="pbtn ${cur===v?"on":""}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>
+const modeSeg=(cur,act,puf)=>`<div class="seg">${[["classic","CLASSIC"],["rapid","RAPID FIRE"]].concat(puf?[["puffer","🐡 PUFFER PARTY"]].concat(acadOff()?[]:[["brain","CUPIDIUM ACADEMY"]],[["trap","ULTIMATE CHICKEN HORSE"]]):[]).map(([v,l])=>`<button class="pbtn ${cur===v?"on":""}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>
   <p class="hint">${cur==="trap"?"Pick an item, place it on the course, then race everyone to the flag. Help yourself and trap your friends.":cur==="brain"?"Cupidium Academy activities! Everyone plays the same one at the same time, and the best scores earn points.":cur==="puffer"?"Pass the puffer! Only the holder answers. A new answer passes it on; if the secret fuse pops on you, you lose a heart. Last one floating wins.":cur==="rapid"?`${BLITZ_SECS}s per prompt to name as many as you can. Rarer answers pay much more.`:"One answer per prompt. Match someone and you both get half."}</p>`;
 const roundSeg=(cur,act)=>`<div class="seg">${[5,7,10,0].map(n=>`<button class="pbtn ${cur===n?"on":""}" data-act="${act}" data-n="${n}">${roundsLabel(n)}</button>`).join("")}</div>${cur===0?`<p class="hint">Endless: keeps going until you press END GAME.</p>`:""}`;
 
@@ -8473,13 +8475,13 @@ function cupHub(cat){
 function landing(){
   mgClose();if(N)leaveNet();L=null;S=null;CUP=null;MENU=true;jumpTo(0);SC.parts=[];renderSide(null);
   showPanel(`
-    <div class="landing">
+    <div class="landing${acadOff()?" noacad":""}">
       <button class="glass lcard" data-act="otc"><b>OFF THE CHARTS</b><span>Krillion</span><em>PLAY ${TH.up?"▲":"▼"}</em></button>
       <button class="glass lcard cupl" data-act="cuphub"><b><span class="glow cup" style="padding:0 6px">CUPIDIUM ARCADE</span></b><em>ENTER 💖</em></button>
       <button class="glass lcard casl" data-act="casino"><b><span class="glow cup" style="padding:0 6px">CUPIDIUM CASINO</span></b><em>🎰 ${(typeof casChips==="function"?casChips():1000).toLocaleString()} CHIPS</em></button>
       <button class="glass lcard cpl" data-act="cuepon"><b>DAILY CUEPON</b><span>NYT Games</span><em>${typeof cpDoneCount==="function"?cpDoneCount():0}/3 DONE TODAY</em></button>
-      <button class="glass lcard bbl" data-act="brainLab"><i class="devtag">CURRENTLY IN DEVELOPMENT</i><b>CUPIDIUM ACADEMY</b><span>Big Brain Academy. 20 brain games</span><em>ENTER ▶</em></button>
-      <button class="glass lcard trl" data-act="trapHub"><i class="devtag">CURRENTLY IN DEVELOPMENT</i><b>ULTIMATE CHICKEN HORSE</b><em>PLAY ▶</em></button>
+      ${acadOff()?"":`<button class="glass lcard bbl" data-act="brainLab"><i class="devtag">CURRENTLY IN DEVELOPMENT</i><b>CUPIDIUM ACADEMY</b><span>Big Brain Academy. 20 brain games</span><em>ENTER ▶</em></button>`}
+      <button class="glass lcard trl" data-act="trapHub"><b>ULTIMATE CHICKEN HORSE</b><em>PLAY ▶</em></button>
       <button class="glass lcard ptl" data-act="party"><b>PARTY</b><em>ROOMS</em></button>
     </div>
     <div class="menubar"><button class="pbtn" data-act="leaderboards" data-back="landing" data-k="daily">🏆 LEADERBOARDS</button><button class="pbtn" data-act="chipShop">🛍 CHIP SHOP</button><button class="pbtn" data-act="collection">📖 COLLECTION</button>${store.get("otc.dev",false)?`<button class="pbtn" data-act="devHome">🛠 DEV PAGE</button>`:""}<button class="pbtn" data-act="skins">SKINS</button><button class="pbtn" data-act="palettes">COLORS</button>
@@ -9327,6 +9329,7 @@ Object.assign(ACT,{abMore:()=>{const box=$("ablist"),st=box?box.scrollTop:0;AB.n
 
 // ===== update log =====
 function updList(){return [
+ {"v":"5.14","d":"Dec 10, 2026","s":{"Main page":["Ultimate Chicken Horse is no longer marked as in development"],"Developer":["Cupidium Academy ON/OFF switch on the dev page: OFF hides it from everyone's main page and party modes, and the main page stays centred"]}},
  {"v":"5.13","d":"Dec 4, 2026","s":{"Dailies":["Daily Bounty now explains how it works (tap \"How the Daily Bounty works\" on the bounty board or after your Daily): only rare answers score, #1 at midnight wins the chips, paid out the next day","Daily Tower has a prize: the tallest tower at midnight wins 🪙 1,500 casino chips, paid out the next day (ties all win)"],"Ultimate Chicken Horse":["Reverse Fans show up in the party box a tiny bit less often"]}},
  {"v":"5.12","d":"Dec 2, 2026","t":"Class Fights and Super Golf","s":{"Arcade":["Ding Lao Shi is now a teacher vs student street fighter (VERSUS): punch, kick, sweep, throw paper hearts or chalk, block, and fill your meter for a SUPER. Win best of 3 and the next period is tougher. Play either side, or 2 players on one keyboard","New: Dr. Cho vs Owen, a science lab street fighter (beakers vs basketballs)","Cupidium Golf is now Super Golf style: four themed 18-hole courses (Sunny Meadow, Dune Desert, Frosty Peaks, Lava Lair) with boost pads, bumpers, spinners, ice and lava. Pull back and let go to putt (the ball goes the way it would if you swung from that side), with a tall power bar. ◀ ▶ turn the camera, the wheel zooms, RESET puts you back on the tee","Merge: touching the red line starts a 5 second countdown on screen. Clear the line before it ends and the game goes on","Cupidium XC: new SHORTS menu with running shorts, split shorts, half tights, basketball shorts and jeans"],"Titles":["Lao Shi: score 1,000+ in Ding Lao Shi","Coach Stolla: run a sub-16 5K in Cupidium XC"],"Party":["OPEN PARTIES in the Party menu lists every public room with a JOIN button","Rooms can be PUBLIC or PRIVATE (private rooms never show in the list)","Hosts can KICK players from the room (they can join again later)"],"Ultimate Chicken Horse":["Once someone places their item, everyone has 15 seconds left to place, with the countdown on screen"],"Answers":["IT'S REAL has no limit","Long answers are no longer turned down as \"a phrase\"","Seven Summits explains what they are, only counts the real ones, and is a Daniel Simons mode prompt now","Free Birds counts as a time travel movie","Malawi (ruled by Britain) and Eritrea (Red Sea) are rarer picks; Israel is a more common one"],"Developer":["The shared word bank lists the newest answers first","The blocked-device screen can be any picture you upload on the dev page"],"Bug fixes":["Heist: guards wait until you move and can't walk into (or see into) the start area, so you can't get caught the moment a level starts","Devices that aren't allowed go straight to the blocked page (or picture) without the game flashing first","Golf: the ball can't get stuck in a pit it can't climb out of","Daily Tower and the main game no longer accept the same answer with the prompt's word repeated (\"grape cookie cookie\")","Answers Wikipedia confirmed skipped the checks the AI answers get (Huntington's disease counted as bacterial); palindromes must really read the same backwards, and poopoop doesn't count","An answer accepted with IT'S REAL is cleared from the shared rejected list, so it isn't turned down again next time","Cupidium Academy True View only asks about sides you can see in the picture, and never shows two choices that are the same picture flipped or turned"]}},
   {"v":"5.11","d":"Dec 1, 2026","s":{"Accounts":["After you log in you're asked to make an account with a password. It saves all your progress (current and past) so you can log in on any device or link and get it back","LOG IN is also on the username screen, and ACCOUNT in Settings shows your save, changes your password or logs out"],"Security":["A security notice appears after you log in. Scroll to the bottom and tick the box to close it. Once you've read it, it stays hidden (it's saved with your account too)","The red SECURITY NOTICE button on the home screen opens it again, and DISMISS hides the button. Settings can read it again or bring the button back"]}},
@@ -11866,7 +11869,7 @@ function devGateCard(){const e=$("devGate");if(!e)return;const d=gateDraft(),pp=
    <div class="devt">${seen.map(([i,p])=>`<div class="devp"><b>${esc(p.n||"(no name)")}</b><span>${esc(gateCode(i))} · ${p.last?new Date(p.last).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""}</span><button class="pbtn sm c m-mint" data-act="gateAllow" data-i="${esc(i)}" data-n="${esc(p.n||"")}">ALLOW</button></div>`).join("")||`<p class="hint">Nobody else seen yet.</p>`}</div>
    <div class="row" style="margin-top:10px"><button class="pbtn c m-nova" data-act="gateSave">SAVE + APPLY TO EVERYONE</button><span class="hint" id="gateMsg">${saved?"Last saved "+new Date(saved.at).toLocaleString():"Not saved yet: every device can play."}</span></div>`;}
 async function gateSave(){const d=gateDraft(),m=$("gateMsg");if(d.mode==="list"&&!d.allow.some(a=>a[0]===LB.id)&&!gateIsDev()){if(!confirm("This device isn't on the list, so it will be locked out. Save anyway?"))return;}
-  const q={t:"gate",at:Date.now(),mode:d.mode,allow:d.allow.slice(0,300).map(([i,l])=>[String(i).slice(0,12),String(l||"").slice(0,20)])};let msg;
+  const q={t:"gate",at:Date.now(),acadOff:acadOff(),mode:d.mode,allow:d.allow.slice(0,300).map(([i,l])=>[String(i).slice(0,12),String(l||"").slice(0,20)])};let msg;
   try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
   if(m)m.textContent="Saving…";let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
   await gateTake(msg);GATE_DRAFT=null;devGateCard();const m2=$("gateMsg");if(m2)m2.textContent=ok?"✓ Saved. Devices pick it up within a few minutes (or when they reload).":"⚠ Couldn't reach the relay. Saved on this device only; try again.";}
@@ -12420,6 +12423,21 @@ Object.assign(ACT,{plRefresh:()=>plFetch(),
     try{broadcast({t:"left",name:nm,names:names()});}catch(e){}toast(esc(nm)+" was kicked");if(N.started){pushBoard();checkDone();}else pushLobby();}});
 // Bounty & Season leaderboard tab: one "how the Daily Bounty works" card under the boards
 {const _lbx=leaderboards;leaderboards=function(...a){const r=_lbx.apply(this,a);try{const g=$("lbGrid");if(g&&LBV.grid&&LBV.grid.includes("bounty"))g.insertAdjacentHTML("afterend",`<div class="glass card center" style="width:fit-content;max-width:100%;margin-inline:auto">${bountyHow()}</div>`);}catch(e){}return r;};}
+
+// ===== Dec 10: CUPIDIUM ACADEMY ON/OFF. A switch on the dev page home hides the Academy card on everyone's main page (and its
+// party mode). It rides along in the signed device-gate message on the relay (acadOff), so every device picks it up with the gate.
+// (landing() runs at boot before GATE exists, so fall back to the saved copy)
+function acadOff(){try{return !!(GATE&&GATE.s&&GATE.s.acadOff);}catch(e){try{const m=store.get("otc.gate",null);return !!(m&&m.p&&JSON.parse(m.p).acadOff);}catch(e2){return false;}}}
+async function acadSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q={t:"gate",at:Date.now(),acadOff:!!off,mode:s.mode||"all",allow:(s.allow||[]).map(a=>a.slice())};let msg;
+  try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
+  let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
+  await gateTake(msg);acadCard();toast(ok?(off?"Cupidium Academy hidden for everyone":"Cupidium Academy showing for everyone"):"⚠ Couldn't reach the relay. Changed on this device only; try again.");}
+function acadCard(){const e=$("acadSw");if(!e)return;const off=acadOff();e.innerHTML=`<h3 style="font-size:12px">🧠 CUPIDIUM ACADEMY</h3><p class="hint">${off?"Hidden from everyone's main page.":"Showing on everyone's main page."}</p>
+  <div class="row" style="gap:6px;justify-content:center"><button class="pbtn sm ${off?"":"on"}" data-act="acadSw" data-v="0">ON</button><button class="pbtn sm ${off?"on":""}" data-act="acadSw" data-v="1">OFF</button></div>`;}
+ACT.acadSw=b=>{const off=b.dataset.v==="1";if(off===acadOff())return;acadSet(off);};
+{const _do=devOpen;devOpen=async function(){const r=await _do.apply(this,arguments);if(DEVTAB==="home"){const m=document.querySelector("#panel .devmenu");if(m&&!$("acadSw")){m.insertAdjacentHTML("beforebegin",`<div class="glass card" id="acadSw"></div>`);acadCard();}}return r;};}
+// when the switch changes, a main page that's already open redraws without the card
+{const _gt=gateTake;gateTake=async function(){const was=acadOff(),r=await _gt.apply(this,arguments);if(was!==acadOff()&&document.querySelector("#panel .landing"))landing();return r;};}
 </script>
 
 </body>
