@@ -12310,7 +12310,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&acctMe())a
 setTimeout(()=>{if(acctMe())acctSync();},20e3);
 // Cloudflare Turnstile (free bot check) on account creation: off until TS_KEY (site key) is set; the relay checks the
 // token only once its TURNSTILE_SECRET is set. tsMount puts the widget in el and keeps the latest token in TS.tok.
-const TS_KEY="";const TS={tok:"",id:null,js:null};
+const TS_KEY="0x4AAAAAAGqBwN3i5mX89e0C";const TS={tok:"",id:null,js:null};
 function tsMount(el){if(!TS_KEY||!el)return;TS.tok="";
   TS.js=TS.js||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TS.js=null;no();};document.head.appendChild(s);});
   TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":()=>{TS.tok="";}});}).catch(()=>{el.textContent="Couldn't load the bot check. Reload the page.";});}
