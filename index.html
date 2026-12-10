@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One in a Cupidium</title>
@@ -5469,7 +5470,6 @@ function settings(msg){
     <div class="glass card"><h3 style="font-size:13px">GRAPHICS</h3><p class="hint">Auto switches to performance mode if the game starts to lag.</p>
       <div class="seg">${[["auto","AUTO"],["high","HIGH"],["low","PERFORMANCE"]].map(([v,l])=>`<button class="pbtn ${PERF===v?"on":""}" data-act="perf" data-v="${v}">${l}</button>`).join("")}</div></div>
     <div class="glass card"><h3 style="font-size:13px">SOUND</h3><button class="pbtn ${SND.on?"on":""}" data-act="soundSet">${SND.on?"ON":"OFF"}</button></div>
-    ${typeof secCard==="function"?secCard():""}
     ${typeof acctCard==="function"?acctCard():""}
     ${typeof xferCard==="function"?xferCard():""}`);
 }
@@ -12284,11 +12284,7 @@ ACT.secShow=()=>{store.set("otc.secHide",0);settings();};
 {let done=false;const t=setInterval(()=>{if(done){clearInterval(t);return;}
   if(typeof lbMe!=="function"||!lbMe()||$("nameGate")||$("gateBlock")||(typeof gateAllowed==="function"&&!gateAllowed()))return;
   done=true;SECSHOWN=true;},700);}
-function secBtn(){const inner=$("panel")&&$("panel").querySelector(".inner .landing");
-  if(inner&&!$("secBtn")&&store.get("otc.secHide",0)<SEC_V)inner.insertAdjacentHTML("afterbegin",`<div class="secrow" id="secBtn"><button class="secbtn" data-act="secOpen">⚠ SECURITY NOTICE: PLEASE READ ⚠</button><button class="secx" data-act="secHide">DISMISS</button></div>`);}
-ACT.secHide=()=>{store.set("otc.secHide",SEC_V);const e=$("secBtn");if(e)e.remove();};
-{const _l=landing;landing=function(){const r=_l.apply(this,arguments);try{secBtn();}catch(e){}return r;};}
-setInterval(()=>{try{secBtn();}catch(e){}},1000);
+// (owner 2026-12-10) the security notice button on the home screen and in Settings was removed; secOpen() is kept but nothing opens it
 // ===== Dec 1: ACCOUNTS. A username + password keeps your whole save on the relay, so a new device or a new link can log in and get everything back.
 // The password never leaves the device: it is stretched with PBKDF2 and only that key is sent (the relay stores a salted hash of it).
 // The save goes up (gzipped, same data as MOVE TO ANOTHER DEVICE) when you create the account, then every 5 minutes while the tab is open and something changed.
