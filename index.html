@@ -3,6 +3,7 @@
 <head>
 <script>if(location.protocol==="http:"&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One in a Cupidium</title>
 <script>
@@ -12307,6 +12308,13 @@ async function acctSync(force){const a=acctMe();if(!a||!socOn())return false;
 setInterval(()=>{if(!document.hidden&&acctMe())acctSync();},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&acctMe())acctSync();});
 setTimeout(()=>{if(acctMe())acctSync();},20e3);
+// Cloudflare Turnstile (free bot check) on account creation: off until TS_KEY (site key) is set; the relay checks the
+// token only once its TURNSTILE_SECRET is set. tsMount puts the widget in el and keeps the latest token in TS.tok.
+const TS_KEY="";const TS={tok:"",id:null,js:null};
+function tsMount(el){if(!TS_KEY||!el)return;TS.tok="";
+  TS.js=TS.js||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TS.js=null;no();};document.head.appendChild(s);});
+  TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":()=>{TS.tok="";}});}).catch(()=>{el.textContent="Couldn't load the bot check. Reload the page.";});}
+function tsReset(){TS.tok="";try{if(TS.id!=null)window.turnstile.reset(TS.id);}catch(e){}}
 function acctOpen(mode,from){if($("acctBox"))return;const d=document.createElement("div");d.id="acctBox";const me=lbMe()||"";
   const draw=m=>{const mk=m==="new";
     d.innerHTML=`<div class="acctcard glass"><h2>${mk?"CREATE YOUR ACCOUNT":"LOG IN"}</h2>
@@ -12315,15 +12323,17 @@ function acctOpen(mode,from){if($("acctBox"))return;const d=document.createEleme
       :`<p>Log in to get your saved progress. <b>This replaces the progress on this device.</b></p><input id="acU" maxlength="16" placeholder="username" autocomplete="username" value="${esc(me)}">`}
       <input id="acP" type="password" placeholder="password" autocomplete="${mk?"new-password":"current-password"}" maxlength="64">
       ${mk?`<input id="acP2" type="password" placeholder="type it again" autocomplete="new-password" maxlength="64">`:""}
+      ${mk&&TS_KEY?`<div id="acTs" style="display:flex;justify-content:center;margin:6px 0"></div>`:""}
       <p class="hint" id="acMsg" style="min-height:18px"></p>
       <button class="pbtn c m-nova big" id="acGo">${mk?"CREATE ACCOUNT ▶":"LOG IN ▶"}</button>
       <p class="hint" style="margin-top:12px">${mk?`<a href="#" id="acSw">I already have an account</a>`:(me?`<a href="#" id="acSw">Make a new account instead</a>`:"")}${from==="prompt"?` &nbsp;·&nbsp; <a href="#" id="acNo">Not now</a>`:` &nbsp;·&nbsp; <a href="#" id="acNo">Cancel</a>`}</p></div>`;
+    if(mk)tsMount($("acTs"));
     const msg=t=>{$("acMsg").innerHTML=t;},sw=$("acSw"),no=$("acNo");if(sw)sw.onclick=e=>{e.preventDefault();draw(mk?"in":"new");};if(no)no.onclick=e=>{e.preventDefault();d.remove();};
     let busy=false;const go=async()=>{if(busy)return;const pw=$("acP").value;
-      if(mk){if(pw.length<6)return msg("Use at least 6 characters.");if(pw!==$("acP2").value)return msg("The two passwords don't match.");}else if(!pw||acctNorm($("acU").value).length<2)return msg("Type your username and password.");
+      if(mk){if(pw.length<6)return msg("Use at least 6 characters.");if(pw!==$("acP2").value)return msg("The two passwords don't match.");if(TS_KEY&&!TS.tok)return msg("Wait for the bot check to finish.");}else if(!pw||acctNorm($("acU").value).length<2)return msg("Type your username and password.");
       busy=true;$("acGo").disabled=true;msg("Working…");
       try{if(mk){const k=await acctKey(me,pw),p=await acctPack();
-          const r=await fetch(acctUrl("new"),{method:"POST",headers:{...acctHdr(me,k),"x-acct-i":LB.id},body:p.buf});if(!r.ok)throw await acctErr(r);
+          const r=await fetch(acctUrl("new"),{method:"POST",headers:{...acctHdr(me,k),"x-acct-i":LB.id,...(TS_KEY?{"x-ts":TS.tok}:{})},body:p.buf});if(!r.ok)throw await acctErr(r);
           ACCT_SIG=p.sig;store.set("otc.acct",{u:me,k,at:Date.now()});d.remove();toast("Account created. Your progress is saved 💖");}
         else{const u=$("acU").value.trim(),k=await acctKey(u,pw),r=await fetch(acctUrl("load"),{headers:acctHdr(u,k)});if(!r.ok)throw await acctErr(r);
           const j=JSON.parse(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream("gzip"))).text());if(!j||j.v!==1||!j.s)throw new Error("that save looks broken");
@@ -12332,7 +12342,7 @@ function acctOpen(mode,from){if($("acctBox"))return;const d=document.createEleme
           localStorage.setItem("otc.acct",JSON.stringify({u,k,at:Date.now()}));
           store.set=()=>{};try{Storage.prototype.setItem=function(){};Storage.prototype.removeItem=function(){};}catch(e){}
           msg("Logged in! Reloading…");setTimeout(()=>location.reload(),600);return;}}
-      catch(e){busy=false;$("acGo").disabled=false;msg(`<span class="err">${esc(e.message)}</span>`);}};
+      catch(e){busy=false;$("acGo").disabled=false;if(mk)tsReset();msg(`<span class="err">${esc(e.message)}</span>`);}};
     $("acGo").onclick=go;for(const i of d.querySelectorAll("input"))i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")go();},i.onkeyup=e=>e.stopPropagation();
     setTimeout(()=>{const f=d.querySelector("input");if(f)f.focus();},50);};
   document.body.appendChild(d);draw(mode);}
