@@ -9028,6 +9028,12 @@ async function nameFree(n){const c=await nameClaim(n);if(c===false)return false;
 // players who picked their name before names were unique: claim it now, and ask for a new one if someone got there first
 setTimeout(async()=>{const n=lbMe();if(!n||store.get("otc.nameClaimed","")===n.toLowerCase())return;const c=await nameClaim(n);if(c===false)nameGate(`Someone else is already called <b>${esc(n)}</b>. Pick a new username.`);},4000);
 function nameGate(why){if(!why&&lbMe()||$("nameGate"))return;const d=document.createElement("div");d.id="nameGate";
+  // first visit (owner): one page with just LOG IN / CREATE ACCOUNT; create = pick a username here, then the account prompt asks for a password
+  if(!why){d.innerHTML=`<div class="glass card center" style="max-width:360px"><div class="glow cup" style="font-size:16px;padding:2px 8px">ONE IN A CUPIDIUM</div>
+    <p style="margin:14px 0 4px">Welcome!</p><p class="hint" style="margin:0 0 12px">New here? Create an account. Played before? Log in to get your progress back.</p>
+    <div style="display:flex;flex-direction:column;gap:8px"><button class="pbtn c m-nova big" id="ngIn">LOG IN ▶</button><button class="pbtn big" id="ngNew">CREATE ACCOUNT ▶</button></div></div>`;
+    document.body.appendChild(d);$("ngIn").onclick=()=>acctOpen("in");$("ngNew").onclick=()=>{d.remove();nameGate("&nbsp;");};return;}
+  if(why==="&nbsp;")why="";
   d.innerHTML=`<div class="glass card center" style="max-width:360px"><div class="glow cup" style="font-size:16px;padding:2px 8px">ONE IN A CUPIDIUM</div>
     <p style="margin:14px 0 8px">Enter username</p><input id="ngName" maxlength="16" placeholder="username" autocomplete="off" style="text-align:center">
     <p class="hint" id="ngErr" style="min-height:16px">${why||""}</p><button class="pbtn c m-nova big" id="ngGo">LET'S GO ▶</button>
