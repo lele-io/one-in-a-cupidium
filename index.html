@@ -11760,7 +11760,6 @@ function trBegin(solo){trSetMap(store.get("otc.tr.map","peaks")in TR_MAPDATA?sto
   TRG={solo,me:solo?(lbMe()||"You"):N.me,inp:{},peers:{},cur:{},my:{},st:null,cam:{x:0,y:0},bullets:[],C:trBuild({items:[],holes:[]})};mgClose&&mgClose();MENU=true;requestAnimationFrame(trLoop);}
 function trStop(){if(TRG){TRG.dead=true;if(TRG.H)clearTimeout(TRG.H.timer);}TRG=null;}
 function trapHub(){trStop();showPanel(`<div class="row" style="justify-content:space-between"><h2 style="font-size:16px">ULTIMATE CHICKEN HORSE</h2><button class="pbtn sm" data-act="landing">◀ BACK</button></div>
-  <div class="devbanner">CURRENTLY IN DEVELOPMENT · still playable, things may change or break</div>
   <div class="glass card"><p>Place a trap, then race your friends to the flag.</p>
   <p class="hint">Reaching the flag earns points, and so do your traps when they catch someone. If everyone makes it, or no one does, no one scores.</p>
   <p class="hint">Move ← → · jump ↑ / SPACE · R rotate · click to place</p></div>
