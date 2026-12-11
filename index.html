@@ -12311,7 +12311,8 @@ setTimeout(()=>{if(acctMe())acctSync();},20e3);
 // Cloudflare Turnstile (free bot check) on account creation: off until TS_KEY (site key) is set; the relay checks the
 // token only once its TURNSTILE_SECRET is set. tsMount puts the widget in el and keeps the latest token in TS.tok.
 const TS_KEY="0x4AAAAAAGqBwN3i5mX89e0C";const TS={tok:"",id:null,js:null};
-function tsMount(el){if(!TS_KEY||!el)return;TS.tok="";
+const tsOn=()=>!!TS_KEY&&!(GATE&&GATE.s&&GATE.s.tsOff);   // dev page home → BOT CHECK switch
+function tsMount(el){if(!tsOn()||!el)return;TS.tok="";
   TS.js=TS.js||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TS.js=null;no();};document.head.appendChild(s);});
   TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":()=>{TS.tok="";}});}).catch(()=>{el.textContent="Couldn't load the bot check. Reload the page.";});}
 function tsReset(){TS.tok="";try{if(TS.id!=null)window.turnstile.reset(TS.id);}catch(e){}}
@@ -12323,17 +12324,17 @@ function acctOpen(mode,from){if($("acctBox"))return;const d=document.createEleme
       :`<p>Log in to get your saved progress. <b>This replaces the progress on this device.</b></p><input id="acU" maxlength="16" placeholder="username" autocomplete="username" value="${esc(me)}">`}
       <input id="acP" type="password" placeholder="password" autocomplete="${mk?"new-password":"current-password"}" maxlength="64">
       ${mk?`<input id="acP2" type="password" placeholder="type it again" autocomplete="new-password" maxlength="64">`:""}
-      ${mk&&TS_KEY?`<div id="acTs" style="display:flex;justify-content:center;margin:6px 0"></div>`:""}
+      ${mk&&tsOn()?`<div id="acTs" style="display:flex;justify-content:center;margin:6px 0"></div>`:""}
       <p class="hint" id="acMsg" style="min-height:18px"></p>
       <button class="pbtn c m-nova big" id="acGo">${mk?"CREATE ACCOUNT ▶":"LOG IN ▶"}</button>
       <p class="hint" style="margin-top:12px">${mk?`<a href="#" id="acSw">I already have an account</a>`:(me?`<a href="#" id="acSw">Make a new account instead</a>`:"")}${from==="prompt"?` &nbsp;·&nbsp; <a href="#" id="acNo">Not now</a>`:` &nbsp;·&nbsp; <a href="#" id="acNo">Cancel</a>`}</p></div>`;
     if(mk)tsMount($("acTs"));
     const msg=t=>{$("acMsg").innerHTML=t;},sw=$("acSw"),no=$("acNo");if(sw)sw.onclick=e=>{e.preventDefault();draw(mk?"in":"new");};if(no)no.onclick=e=>{e.preventDefault();d.remove();};
     let busy=false;const go=async()=>{if(busy)return;const pw=$("acP").value;
-      if(mk){if(pw.length<6)return msg("Use at least 6 characters.");if(pw!==$("acP2").value)return msg("The two passwords don't match.");if(TS_KEY&&!TS.tok)return msg("Wait for the bot check to finish.");}else if(!pw||acctNorm($("acU").value).length<2)return msg("Type your username and password.");
+      if(mk){if(pw.length<6)return msg("Use at least 6 characters.");if(pw!==$("acP2").value)return msg("The two passwords don't match.");if(tsOn()&&!TS.tok)return msg("Wait for the bot check to finish.");}else if(!pw||acctNorm($("acU").value).length<2)return msg("Type your username and password.");
       busy=true;$("acGo").disabled=true;msg("Working…");
       try{if(mk){const k=await acctKey(me,pw),p=await acctPack();
-          const r=await fetch(acctUrl("new"),{method:"POST",headers:{...acctHdr(me,k),"x-acct-i":LB.id,...(TS_KEY?{"x-ts":TS.tok}:{})},body:p.buf});if(!r.ok)throw await acctErr(r);
+          const r=await fetch(acctUrl("new"),{method:"POST",headers:{...acctHdr(me,k),"x-acct-i":LB.id,...(tsOn()?{"x-ts":TS.tok}:{})},body:p.buf});if(!r.ok)throw await acctErr(r);
           ACCT_SIG=p.sig;store.set("otc.acct",{u:me,k,at:Date.now()});d.remove();toast("Account created. Your progress is saved 💖");}
         else{const u=$("acU").value.trim(),k=await acctKey(u,pw),r=await fetch(acctUrl("load"),{headers:acctHdr(u,k)});if(!r.ok)throw await acctErr(r);
           const j=JSON.parse(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream("gzip"))).text());if(!j||j.v!==1||!j.s)throw new Error("that save looks broken");
@@ -12450,8 +12451,16 @@ async function rlSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q=
 function rlCard(){const e=$("rlSw");if(!e)return;const off=rlOffNow();e.title=off?"The relay lets any number of requests through":"The relay limits requests per IP (1200 / min, 600 writes)";e.innerHTML=`<span>🛡 RATE LIMIT</span><button class="${off?"":"on"}" data-act="rlSw" data-v="0">ON</button><button class="${off?"on":""}" data-act="rlSw" data-v="1">OFF</button>`;}
 document.head.insertAdjacentHTML("beforeend",`<style>#rlSw{display:flex;align-items:center;gap:4px;width:fit-content;margin:0 auto 8px;font-family:var(--head);font-size:9px;letter-spacing:.08em}#rlSw span{margin-right:4px;color:var(--muted)}#rlSw button{font:inherit;padding:3px 7px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);cursor:pointer}#rlSw button.on{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--ink2);border-color:transparent}</style>`);
 ACT.rlSw=b=>{const off=b.dataset.v==="1";if(off===rlOffNow())return;rlSet(off);};
+// Dec 10: BOT CHECK ON/OFF (Turnstile on account creation): tsOff in the signed gate message; the relay skips the check while it's set
+async function tsSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q={...s,t:"gate",at:Date.now(),tsOff:!!off,mode:s.mode||"all",allow:(s.allow||[]).map(a=>a.slice())};let msg;
+  try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
+  let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
+  await gateTake(msg);tsCard();toast(ok?(off?"Bot check OFF":"Bot check ON"):"⚠ Couldn't reach the relay; try again.");}
+function tsCard(){const e=$("tsSw");if(!e)return;const off=!!(GATE&&GATE.s&&GATE.s.tsOff);e.title=off?"Accounts are made without the Turnstile check":"Making an account needs the Cloudflare Turnstile check";e.innerHTML=`<span>🤖 BOT CHECK</span><button class="${off?"":"on"}" data-act="tsSw" data-v="0">ON</button><button class="${off?"on":""}" data-act="tsSw" data-v="1">OFF</button>`;}
+document.head.insertAdjacentHTML("beforeend",`<style>#tsSw{display:flex;align-items:center;gap:4px;width:fit-content;margin:0 auto 8px;font-family:var(--head);font-size:9px;letter-spacing:.08em}#tsSw span{margin-right:4px;color:var(--muted)}#tsSw button{font:inherit;padding:3px 7px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);cursor:pointer}#tsSw button.on{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--ink2);border-color:transparent}</style>`);
+ACT.tsSw=b=>{const off=b.dataset.v==="1";if(off===!!(GATE&&GATE.s&&GATE.s.tsOff))return;tsSet(off);};
 ACT.acadSw=b=>{const off=b.dataset.v==="1";if(off===acadOff())return;acadSet(off);};
-{const _do=devOpen;devOpen=async function(){const r=await _do.apply(this,arguments);if(DEVTAB==="home"){const m=document.querySelector("#panel .devmenu");if(m&&!$("acadSw")){m.insertAdjacentHTML("beforebegin",`<div id="acadSw"></div>`);acadCard();}if(m&&!$("rlSw")){m.insertAdjacentHTML("beforebegin",`<div id="rlSw"></div>`);rlCard();}}return r;};}
+{const _do=devOpen;devOpen=async function(){const r=await _do.apply(this,arguments);if(DEVTAB==="home"){const m=document.querySelector("#panel .devmenu");if(m&&!$("acadSw")){m.insertAdjacentHTML("beforebegin",`<div id="acadSw"></div>`);acadCard();}if(m&&!$("rlSw")){m.insertAdjacentHTML("beforebegin",`<div id="rlSw"></div>`);rlCard();}if(m&&!$("tsSw")){m.insertAdjacentHTML("beforebegin",`<div id="tsSw"></div>`);tsCard();}}return r;};}
 // when the switch changes, a main page that's already open redraws without the card
 {const _gt=gateTake;gateTake=async function(){const was=acadOff(),r=await _gt.apply(this,arguments);if(was!==acadOff()&&document.querySelector("#panel .landing"))landing();return r;};}
 </script>
