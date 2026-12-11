@@ -11870,7 +11870,7 @@ function devGateCard(){const e=$("devGate");if(!e)return;const d=gateDraft(),pp=
    <div class="devt">${seen.map(([i,p])=>`<div class="devp"><b>${esc(p.n||"(no name)")}</b><span>${esc(gateCode(i))} · ${p.last?new Date(p.last).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""}</span><button class="pbtn sm c m-mint" data-act="gateAllow" data-i="${esc(i)}" data-n="${esc(p.n||"")}">ALLOW</button></div>`).join("")||`<p class="hint">Nobody else seen yet.</p>`}</div>
    <div class="row" style="margin-top:10px"><button class="pbtn c m-nova" data-act="gateSave">SAVE + APPLY TO EVERYONE</button><span class="hint" id="gateMsg">${saved?"Last saved "+new Date(saved.at).toLocaleString():"Not saved yet: every device can play."}</span></div>`;}
 async function gateSave(){const d=gateDraft(),m=$("gateMsg");if(d.mode==="list"&&!d.allow.some(a=>a[0]===LB.id)&&!gateIsDev()){if(!confirm("This device isn't on the list, so it will be locked out. Save anyway?"))return;}
-  const q={t:"gate",at:Date.now(),acadOff:acadOff(),mode:d.mode,allow:d.allow.slice(0,300).map(([i,l])=>[String(i).slice(0,12),String(l||"").slice(0,20)])};let msg;
+  const q={...((GATE&&GATE.s)||{}),t:"gate",at:Date.now(),acadOff:acadOff(),mode:d.mode,allow:d.allow.slice(0,300).map(([i,l])=>[String(i).slice(0,12),String(l||"").slice(0,20)])};let msg;
   try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
   if(m)m.textContent="Saving…";let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
   await gateTake(msg);GATE_DRAFT=null;devGateCard();const m2=$("gateMsg");if(m2)m2.textContent=ok?"✓ Saved. Devices pick it up within a few minutes (or when they reload).":"⚠ Couldn't reach the relay. Saved on this device only; try again.";}
@@ -12434,14 +12434,24 @@ Object.assign(ACT,{plRefresh:()=>plFetch(),
 // party mode). It rides along in the signed device-gate message on the relay (acadOff), so every device picks it up with the gate.
 // (landing() runs at boot before GATE exists, so fall back to the saved copy)
 function acadOff(){try{return !!(GATE&&GATE.s&&GATE.s.acadOff);}catch(e){try{const m=store.get("otc.gate",null);return !!(m&&m.p&&JSON.parse(m.p).acadOff);}catch(e2){return false;}}}
-async function acadSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q={t:"gate",at:Date.now(),acadOff:!!off,mode:s.mode||"all",allow:(s.allow||[]).map(a=>a.slice())};let msg;
+async function acadSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q={...s,t:"gate",at:Date.now(),acadOff:!!off,mode:s.mode||"all",allow:(s.allow||[]).map(a=>a.slice())};let msg;
   try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
   let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
   await gateTake(msg);acadCard();toast(ok?(off?"Cupidium Academy hidden for everyone":"Cupidium Academy showing for everyone"):"⚠ Couldn't reach the relay. Changed on this device only; try again.");}
 function acadCard(){const e=$("acadSw");if(!e)return;const off=acadOff();e.title=off?"Hidden from everyone's main page":"Showing on everyone's main page";e.innerHTML=`<span>🧠 ACADEMY</span><button class="${off?"":"on"}" data-act="acadSw" data-v="0">ON</button><button class="${off?"on":""}" data-act="acadSw" data-v="1">OFF</button>`;}
 document.head.insertAdjacentHTML("beforeend",`<style>#acadSw{display:flex;align-items:center;gap:4px;width:fit-content;margin:0 auto 8px;font-family:var(--head);font-size:9px;letter-spacing:.08em}#acadSw span{margin-right:4px;color:var(--muted)}#acadSw button{font:inherit;padding:3px 7px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);cursor:pointer}#acadSw button.on{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--ink2);border-color:transparent}</style>`);
+// Dec 10: RATE LIMIT ON/OFF (dev page home, under the Academy switch). rlOff rides in the same signed gate message; the relay
+// reads it (cached 30 s) and skips its per-IP request limits while it's set.
+const rlOffNow=()=>!!(GATE&&GATE.s&&GATE.s.rlOff);
+async function rlSet(off){const s=(GATE&&GATE.s)||{mode:"all",allow:[]};const q={...s,t:"gate",at:Date.now(),rlOff:!!off,mode:s.mode||"all",allow:(s.allow||[]).map(a=>a.slice())};let msg;
+  try{msg=await devSign(q);}catch(e){toast("Add your developer key first (🛠 developer page → MODERATION)");return;}
+  let ok=false;try{const r=await fetch(gateUrl(),{method:"POST",body:JSON.stringify(msg)});ok=r.ok;}catch(e){}
+  await gateTake(msg);rlCard();toast(ok?(off?"Rate limiting OFF (takes up to 30 s everywhere)":"Rate limiting ON (takes up to 30 s everywhere)"):"⚠ Couldn't reach the relay; try again.");}
+function rlCard(){const e=$("rlSw");if(!e)return;const off=rlOffNow();e.title=off?"The relay lets any number of requests through":"The relay limits requests per IP (1200 / min, 600 writes)";e.innerHTML=`<span>🛡 RATE LIMIT</span><button class="${off?"":"on"}" data-act="rlSw" data-v="0">ON</button><button class="${off?"on":""}" data-act="rlSw" data-v="1">OFF</button>`;}
+document.head.insertAdjacentHTML("beforeend",`<style>#rlSw{display:flex;align-items:center;gap:4px;width:fit-content;margin:0 auto 8px;font-family:var(--head);font-size:9px;letter-spacing:.08em}#rlSw span{margin-right:4px;color:var(--muted)}#rlSw button{font:inherit;padding:3px 7px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);cursor:pointer}#rlSw button.on{background:linear-gradient(180deg,var(--p1),var(--p2));color:var(--ink2);border-color:transparent}</style>`);
+ACT.rlSw=b=>{const off=b.dataset.v==="1";if(off===rlOffNow())return;rlSet(off);};
 ACT.acadSw=b=>{const off=b.dataset.v==="1";if(off===acadOff())return;acadSet(off);};
-{const _do=devOpen;devOpen=async function(){const r=await _do.apply(this,arguments);if(DEVTAB==="home"){const m=document.querySelector("#panel .devmenu");if(m&&!$("acadSw")){m.insertAdjacentHTML("beforebegin",`<div id="acadSw"></div>`);acadCard();}}return r;};}
+{const _do=devOpen;devOpen=async function(){const r=await _do.apply(this,arguments);if(DEVTAB==="home"){const m=document.querySelector("#panel .devmenu");if(m&&!$("acadSw")){m.insertAdjacentHTML("beforebegin",`<div id="acadSw"></div>`);acadCard();}if(m&&!$("rlSw")){m.insertAdjacentHTML("beforebegin",`<div id="rlSw"></div>`);rlCard();}}return r;};}
 // when the switch changes, a main page that's already open redraws without the card
 {const _gt=gateTake;gateTake=async function(){const was=acadOff(),r=await _gt.apply(this,arguments);if(was!==acadOff()&&document.querySelector("#panel .landing"))landing();return r;};}
 </script>
