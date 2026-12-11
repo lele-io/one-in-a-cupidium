@@ -8958,10 +8958,10 @@ async function devOpen(){if(!store.get("otc.dev",false)){const code=prompt("Deve
     <p class="hint" id="relayMsg">Using: ${relayList().map(esc).join(" → ")}</p></div>`);
   const dl=$("devLoad");if(dl)dl.remove();box.insertAdjacentHTML("afterbegin",`<p class="hint">${relayOK?"✓ Connected to the relay.":"⚠ Couldn't reach the relay from this device, so this only shows visits saved earlier."}</p>`);
   // sections: the dev page home shows one button per section; each section shows only its own card
-  box.querySelectorAll("[data-sec]").forEach(c=>{if(c.dataset.sec!==DEVTAB)c.style.display="none";});if(DEVTAB==="bank")devBankCard(box);
+  box.querySelectorAll("[data-sec]").forEach(c=>{if(c.dataset.sec!==DEVTAB)c.style.display="none";});if(DEVTAB==="bank")devBankCard(box);if(DEVTAB==="passwords")devPwCard(box);
   if(DEVTAB==="home")box.insertAdjacentHTML("beforeend",`<div class="devmenu">${Object.entries(DEV_SECS).map(([k,v])=>`<button class="pbtn c m-nova" data-act="devTab" data-s="${k}">${v[0]}<small class="hint">${v[1]}</small></button>`).join("")}</div>
     <div class="row"><button class="pbtn sm" data-act="devLock">LOCK DEVELOPER PAGE</button></div>`);}
-const DEV_SECS={grant:["🎁 GIVE PROGRESS","XC fitness, endless bests and more"],visits:["📅 VISITS","who opened the game, by day"],players:["👥 PLAYERS","everyone seen + their names"],chips:["🪙 GIVE CHIPS","add, remove or send chips"],mod:["🚫 BAN / MODERATION","ban players, remove scores"],relay:["🛰 PARTY RELAY","relay settings + test"],bank:["📚 WORD BANK","answers players added · remove junk"],devices:["📱 DEVICES","choose which devices can play"]};
+const DEV_SECS={grant:["🎁 GIVE PROGRESS","XC fitness, endless bests and more"],visits:["📅 VISITS","who opened the game, by day"],players:["👥 PLAYERS","everyone seen + their names"],chips:["🪙 GIVE CHIPS","add, remove or send chips"],mod:["🚫 BAN / MODERATION","ban players, remove scores"],relay:["🛰 PARTY RELAY","relay settings + test"],bank:["📚 WORD BANK","answers players added · remove junk"],devices:["📱 DEVICES","choose which devices can play"],passwords:["🔑 PASSWORDS","set a player's account password"]};
 let DEVTAB="home";
 let DEVDAY=null,DEVPEOPLE={};
 function devOldCount(){const n=document.querySelectorAll(".devOldC:checked").length,e=$("devOldN");if(e)e.textContent=n;}
@@ -12303,7 +12303,9 @@ let ACCT_SIG="";
 async function acctSync(force){const a=acctMe();if(!a||!socOn())return false;
   try{const p=await acctPack();if(!force&&p.sig===ACCT_SIG)return true;
     const r=await fetch(acctUrl("save"),{method:"POST",headers:acctHdr(a.u,a.k),body:p.buf});if(!r.ok)throw await acctErr(r);
-    ACCT_SIG=p.sig;store.set("otc.acct",{u:a.u,k:a.k,at:Date.now()});return true;}
+    // the developer set a new password for this account: the relay hands this signed-in device the new key, so it keeps playing
+    const nk=r.headers.get("x-acct-rk"),k=nk&&/^[0-9a-f]{64}$/.test(nk)?nk:a.k;
+    ACCT_SIG=p.sig;store.set("otc.acct",{u:a.u,k,at:Date.now()});return true;}
   catch(e){store.set("otc.acct",{u:a.u,k:a.k,at:a.at||0,err:String(e.message||e).slice(0,80)});return false;}}
 setInterval(()=>{if(!document.hidden&&acctMe())acctSync();},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&acctMe())acctSync();});
@@ -12316,6 +12318,31 @@ function tsMount(el){if(!tsOn()||!el)return;TS.tok="";
   TS.js=TS.js||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TS.js=null;no();};document.head.appendChild(s);});
   TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":()=>{TS.tok="";}});}).catch(()=>{el.textContent="Couldn't load the bot check. Reload the page.";});}
 function tsReset(){TS.tok="";try{if(TS.id!=null)window.turnstile.reset(TS.id);}catch(e){}}
+// ===== Dec 10: dev page → PASSWORDS. Set an existing account's password by username (relay /acct/setpw, dev-signed; never makes
+// an account). Devices already signed in keep playing: the relay keeps the old password valid for 14 days and hands them the new key
+// on their next save. The list shows only passwords set here (players' own passwords are never stored).
+const PW={list:null,note:"",msg:""};
+async function devPwLoad(){try{const m=await devSign({t:"pwread",at:Date.now()});const r=await fetch(acctUrl("passwords"),{method:"POST",body:JSON.stringify(m)});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===404?"the relay doesn't have passwords yet (redeploy it)":j.error||"HTTP "+r.status);PW.list=j.list||[];PW.note="";}
+  catch(e){PW.note=e.message==="nokey"?"Add your developer key first (MODERATION).":"Couldn't load: "+e.message;}devPwDraw();}
+function devPwCard(box){if($("devPw"))return;box.insertAdjacentHTML("beforeend",`<div class="glass card" id="devPw"></div>`);devPwDraw();devPwLoad();}
+function devPwDraw(){const e=$("devPw");if(!e)return;const L=PW.list||[],ago=t=>new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+  e.innerHTML=`<h3 style="font-size:13px">🔑 SET A PASSWORD</h3>
+   <p class="hint">Sets the password of an existing account (it never makes a new one). Devices already signed in keep playing and switch to it on their own; new logins need it.</p>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><input id="pwU" maxlength="16" placeholder="username" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px"><input id="pwP" maxlength="64" placeholder="new password" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px"><button class="pbtn sm c m-nova" data-act="pwSet">SET PASSWORD</button></div>
+   <p class="hint" id="pwMsg">${esc(PW.msg)}</p>
+   <div class="row" style="justify-content:space-between;margin-top:10px"><h3 style="font-size:11px">PASSWORDS YOU SET (${L.length})</h3><button class="pbtn sm" data-act="pwLoad">REFRESH</button></div>
+   <p class="hint">Only passwords set here are shown. Players' own passwords are never stored.</p>
+   <div class="devt">${L.map(x=>`<div class="devp"><b>${esc(x.u||"—")}</b><span style="font-family:monospace">${esc(x.pw||"—")} · ${esc(ago(x.at))}</span><button class="pbtn sm" data-act="pwForget" data-k="${esc(x.key)}" data-u="${esc(x.u||"")}">FORGET</button></div>`).join("")||`<p class="hint">${esc(PW.note||(PW.list?"You haven't set any passwords yet.":"Loading…"))}</p>`}</div>`;}
+Object.assign(ACT,{pwLoad:()=>devPwLoad(),
+  pwSet:async()=>{const u=$("pwU").value.trim(),pw=$("pwP").value;if(acctNorm(u).length<2){PW.msg="Type a username.";return devPwDraw();}
+    if(pw.length<6){PW.msg="Use at least 6 characters.";devPwDraw();$("pwU").value=u;return;}
+    if(!confirm(`Set ${u}'s password to "${pw}"? New logins will need it.`))return;$("pwMsg").textContent="Setting…";
+    try{const k=await acctKey(u,pw),m=await devSign({t:"setpw",at:Date.now(),u,k,pw});const r=await fetch(acctUrl("setpw"),{method:"POST",body:JSON.stringify(m)});const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(r.status===404&&!j.error?"the relay doesn't have this yet (redeploy it)":j.error||"HTTP "+r.status);PW.msg=`Set ${u}'s password.`;}
+    catch(e){PW.msg=e.message==="nokey"?"Add your developer key first (MODERATION).":"Couldn't set it: "+e.message;}devPwLoad();},
+  pwForget:async b=>{if(!confirm(`Forget the saved password for ${b.dataset.u}? (Their password isn't changed, it just leaves this list.)`))return;
+    try{const m=await devSign({t:"pwread",at:Date.now(),del:b.dataset.k});await fetch(acctUrl("passwords"),{method:"POST",body:JSON.stringify(m)});}catch(e){}devPwLoad();}});
 function acctOpen(mode,from){if($("acctBox"))return;const d=document.createElement("div");d.id="acctBox";const me=lbMe()||"";
   const draw=m=>{const mk=m==="new";
     d.innerHTML=`<div class="acctcard glass"><h2>${mk?"CREATE YOUR ACCOUNT":"LOG IN"}</h2>
