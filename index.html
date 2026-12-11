@@ -885,8 +885,8 @@ button.lbn{all:unset;cursor:pointer;flex:1;min-width:0}button.lbn:hover b{text-d
 .landing>.secrow{flex-basis:100%!important;max-width:none!important;width:100%;box-sizing:border-box;grid-column:1/-1;display:flex;gap:6px}.secrow .secbtn{flex:1;min-width:0}.secx{padding:0 14px;border:4px solid #fff;background:#3a1216;color:#fff;font-family:var(--head);font-size:11px;letter-spacing:.08em;cursor:pointer}.secx:hover{background:#5a1a20}
 .secbtn{width:100%;box-sizing:border-box;grid-column:1/-1;padding:18px 12px;border:4px solid #fff;background:#d81e1e;color:#fff;font-family:var(--head);font-size:clamp(14px,3.6vw,20px);letter-spacing:.08em;cursor:pointer;animation:secPulse 1.6s ease-in-out infinite}
 .secbtn:hover{filter:brightness(1.15)}@keyframes secPulse{50%{background:#ff3b3b}}
-#acctBox{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:12px;background:rgba(5,4,20,.85);overflow:auto}
-#acctBox .acctcard{width:min(400px,100%);box-sizing:border-box;padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+#acctBox{position:fixed;inset:0;z-index:2147482000;display:flex;padding:12px;background:rgba(5,4,20,.85);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#acctBox .acctcard{margin:auto;flex-shrink:0;width:min(400px,100%);box-sizing:border-box;padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
 #acctBox h2{margin:0;font-size:18px}#acctBox p{margin:0}#acctBox input{text-align:center;font-size:16px}#acctBox a{color:var(--acc,#8cf);cursor:pointer}
 body.gated>*:not(#gateBlock){visibility:hidden!important}
 #gateBlock{position:fixed;inset:0;z-index:2147483647;background:#fff;color:#202124;overflow:auto;font:15px/1.55 "Segoe UI",system-ui,Arial,sans-serif;text-align:left}
@@ -12316,7 +12316,7 @@ const TS_KEY="0x4AAAAAAGqBwN3i5mX89e0C";const TS={tok:"",id:null,js:null};
 const tsOn=()=>!!TS_KEY&&!(GATE&&GATE.s&&GATE.s.tsOff);   // dev page home → BOT CHECK switch
 function tsMount(el){if(!tsOn()||!el)return;TS.tok="";
   TS.js=TS.js||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>ok(window.turnstile);s.onerror=()=>{TS.js=null;no();};document.head.appendChild(s);});
-  TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":()=>{TS.tok="";}});}).catch(()=>{el.textContent="Couldn't load the bot check. Reload the page.";});}
+  TS.js.then(t=>{if(!el.isConnected)return;TS.id=t.render(el,{sitekey:TS_KEY,theme:"dark",callback:v=>{TS.tok=v;},"expired-callback":()=>{TS.tok="";},"error-callback":c=>{TS.tok="";TS.err=String(c||"?");const m=$("acMsg");if(m)m.innerHTML=`<span class="err">Bot check failed (code ${esc(TS.err)}). Reload and try again; on a school device it may be blocked.</span>`;return true;}});}).catch(()=>{el.textContent="Couldn't load the bot check (it may be blocked on this network). Reload the page.";});}
 function tsReset(){TS.tok="";try{if(TS.id!=null)window.turnstile.reset(TS.id);}catch(e){}}
 // ===== Dec 10: dev page → PASSWORDS. Set an existing account's password by username (relay /acct/setpw, dev-signed; never makes
 // an account). Devices already signed in keep playing: the relay keeps the old password valid for 14 days and hands them the new key
