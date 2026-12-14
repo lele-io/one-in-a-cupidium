@@ -12326,25 +12326,29 @@ function tsReset(){TS.tok="";try{if(TS.id!=null)window.turnstile.reset(TS.id);}c
 // ===== Dec 10: dev page → PASSWORDS. Set an existing account's password by username (relay /acct/setpw, dev-signed; never makes
 // an account). Devices already signed in keep playing: the relay keeps the old password valid for 14 days and hands them the new key
 // on their next save. The list shows only passwords set here (players' own passwords are never stored).
-const PW={list:null,note:"",msg:""};
+const PW={list:null,note:"",msg:"",shown:new Set(),show:false};   // passwords stay hidden (••••) until SHOW (owner, Dec 14)
+// an older relay without /acct/setpw sends these requests down the account path and answers 400 "bad request"
+const pwOld=(r,j)=>r.status===404&&!j.error||r.status===400&&j.error==="bad request";
 async function devPwLoad(){try{const m=await devSign({t:"pwread",at:Date.now()});const r=await fetch(acctUrl("passwords"),{method:"POST",body:JSON.stringify(m)});const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===404?"the relay doesn't have passwords yet (redeploy it)":j.error||"HTTP "+r.status);PW.list=j.list||[];PW.note="";}
+  if(!r.ok)throw new Error(pwOld(r,j)?"the relay doesn't have passwords yet (redeploy it: cd cupidium-relay && npx wrangler deploy)":j.error||"HTTP "+r.status);PW.list=j.list||[];PW.note="";}
   catch(e){PW.note=e.message==="nokey"?"Add your developer key first (MODERATION).":"Couldn't load: "+e.message;}devPwDraw();}
 function devPwCard(box){if($("devPw"))return;box.insertAdjacentHTML("beforeend",`<div class="glass card" id="devPw"></div>`);devPwDraw();devPwLoad();}
 function devPwDraw(){const e=$("devPw");if(!e)return;const L=PW.list||[],ago=t=>new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
   e.innerHTML=`<h3 style="font-size:13px">🔑 SET A PASSWORD</h3>
    <p class="hint">Sets the password of an existing account (it never makes a new one). Devices already signed in keep playing and switch to it on their own; new logins need it.</p>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><input id="pwU" maxlength="16" placeholder="username" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px"><input id="pwP" maxlength="64" placeholder="new password" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px"><button class="pbtn sm c m-nova" data-act="pwSet">SET PASSWORD</button></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><input id="pwU" maxlength="16" placeholder="username" autocomplete="off" spellcheck="false" style="flex:1;min-width:130px"><input id="pwP" type="${PW.show?"text":"password"}" maxlength="64" placeholder="new password" autocomplete="new-password" spellcheck="false" style="flex:1;min-width:130px"><button class="pbtn sm" data-act="pwShowIn">${PW.show?"HIDE":"SHOW"}</button><button class="pbtn sm c m-nova" data-act="pwSet">SET PASSWORD</button></div>
    <p class="hint" id="pwMsg">${esc(PW.msg)}</p>
    <div class="row" style="justify-content:space-between;margin-top:10px"><h3 style="font-size:11px">PASSWORDS YOU SET (${L.length})</h3><button class="pbtn sm" data-act="pwLoad">REFRESH</button></div>
    <p class="hint">Only passwords set here are shown. Players' own passwords are never stored.</p>
-   <div class="devt">${L.map(x=>`<div class="devp"><b>${esc(x.u||"—")}</b><span style="font-family:monospace">${esc(x.pw||"—")} · ${esc(ago(x.at))}</span><button class="pbtn sm" data-act="pwForget" data-k="${esc(x.key)}" data-u="${esc(x.u||"")}">FORGET</button></div>`).join("")||`<p class="hint">${esc(PW.note||(PW.list?"You haven't set any passwords yet.":"Loading…"))}</p>`}</div>`;}
+   <div class="devt">${L.map(x=>`<div class="devp"><b>${esc(x.u||"—")}</b><span style="font-family:monospace">${PW.shown.has(x.key)?esc(x.pw||"—"):"••••••••"} · ${esc(ago(x.at))}</span><button class="pbtn sm" data-act="pwShow" data-k="${esc(x.key)}">${PW.shown.has(x.key)?"HIDE":"SHOW"}</button><button class="pbtn sm" data-act="pwForget" data-k="${esc(x.key)}" data-u="${esc(x.u||"")}">FORGET</button></div>`).join("")||`<p class="hint">${esc(PW.note||(PW.list?"You haven't set any passwords yet.":"Loading…"))}</p>`}</div>`;}
 Object.assign(ACT,{pwLoad:()=>devPwLoad(),
+  pwShow:b=>{const k=b.dataset.k;PW.shown.has(k)?PW.shown.delete(k):PW.shown.add(k);const u=$("pwU").value,p=$("pwP").value;devPwDraw();$("pwU").value=u;$("pwP").value=p;},
+  pwShowIn:()=>{PW.show=!PW.show;const i=$("pwP");if(i)i.type=PW.show?"text":"password";const b=document.querySelector('[data-act="pwShowIn"]');if(b)b.textContent=PW.show?"HIDE":"SHOW";},
   pwSet:async()=>{const u=$("pwU").value.trim(),pw=$("pwP").value;if(acctNorm(u).length<2){PW.msg="Type a username.";return devPwDraw();}
     if(pw.length<6){PW.msg="Use at least 6 characters.";devPwDraw();$("pwU").value=u;return;}
     if(!confirm(`Set ${u}'s password to "${pw}"? New logins will need it.`))return;$("pwMsg").textContent="Setting…";
     try{const k=await acctKey(u,pw),m=await devSign({t:"setpw",at:Date.now(),u,k,pw});const r=await fetch(acctUrl("setpw"),{method:"POST",body:JSON.stringify(m)});const j=await r.json().catch(()=>({}));
-      if(!r.ok||!j.ok)throw new Error(r.status===404&&!j.error?"the relay doesn't have this yet (redeploy it)":j.error||"HTTP "+r.status);PW.msg=`Set ${u}'s password.`;}
+      if(!r.ok||!j.ok)throw new Error(pwOld(r,j)?"the relay doesn't have this yet (redeploy it: cd cupidium-relay && npx wrangler deploy)":j.error||"HTTP "+r.status);PW.msg=`Set ${u}'s password.`;}
     catch(e){PW.msg=e.message==="nokey"?"Add your developer key first (MODERATION).":"Couldn't set it: "+e.message;}devPwLoad();},
   pwForget:async b=>{if(!confirm(`Forget the saved password for ${b.dataset.u}? (Their password isn't changed, it just leaves this list.)`))return;
     try{const m=await devSign({t:"pwread",at:Date.now(),del:b.dataset.k});await fetch(acctUrl("passwords"),{method:"POST",body:JSON.stringify(m)});}catch(e){}devPwLoad();}});
